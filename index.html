@@ -1,0 +1,3296 @@
+<!DOCTYPE html>
+<html lang="id">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>Sistem RAB, Pendanaan & LPJ Ramadhan 1448 H — Masjid Al-Marhamah</title>
+  <!-- Tailwind CSS CDN -->
+  <script src="https://cdn.tailwindcss.com"></script>
+  <!-- Google Fonts: Inter -->
+  <link rel="preconnect" href="https://fonts.googleapis.com" />
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+  <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700;800&display=swap" rel="stylesheet" />
+  <!-- FontAwesome Icons -->
+  <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.5.1/css/all.min.css" />
+
+  <script>
+    tailwind.config = {
+      theme: {
+        extend: {
+          fontFamily: {
+            sans: ['Inter', 'sans-serif'],
+          },
+          colors: {
+            emerald: {
+              50: '#ecfdf5',
+              100: '#d1fae5',
+              200: '#a7f3d0',
+              300: '#6ee7b7',
+              400: '#34d399',
+              500: '#10b981',
+              600: '#059669',
+              700: '#047857',
+              800: '#065f46',
+              900: '#064e3b',
+              950: '#022c22',
+            },
+            amber: {
+              50: '#fffbeb',
+              100: '#fef3c7',
+              200: '#fde68a',
+              300: '#fcd34d',
+              400: '#fbbf24',
+              500: '#f59e0b',
+              600: '#d97706',
+              700: '#b45309',
+            }
+          }
+        }
+      }
+    };
+  </script>
+
+  <style>
+    body {
+      font-family: 'Inter', sans-serif;
+      background-color: #f8fafc;
+      color: #0f172a;
+    }
+
+    ::-webkit-scrollbar {
+      width: 6px;
+      height: 6px;
+    }
+    ::-webkit-scrollbar-track {
+      background: #f1f5f9;
+    }
+    ::-webkit-scrollbar-thumb {
+      background: #cbd5e1;
+      border-radius: 9999px;
+    }
+    ::-webkit-scrollbar-thumb:hover {
+      background: #94a3b8;
+    }
+
+    .table-input {
+      background-color: #f8fafc;
+      border: 1px solid #cbd5e1;
+      border-radius: 0.5rem;
+      padding: 0.35rem 0.5rem;
+      transition: all 0.15s ease;
+    }
+    .table-input:hover {
+      border-color: #94a3b8;
+      background-color: #ffffff;
+    }
+    .table-input[readonly] {
+      background-color: transparent;
+      border-color: transparent;
+    }
+    .table-input:focus {
+      outline: none;
+      border-color: #059669;
+      background-color: #ffffff;
+      box-shadow: 0 0 0 2px rgba(5, 150, 105, 0.15);
+    }
+
+    @keyframes pulseDot {
+      0%, 100% { opacity: 1; transform: scale(1); }
+      50% { opacity: 0.4; transform: scale(1.3); }
+    }
+    .dev-pulse {
+      animation: pulseDot 1.8s ease-in-out infinite;
+    }
+
+    @media print {
+      body {
+        background: #ffffff !important;
+        color: #000000 !important;
+        font-size: 10.5pt;
+      }
+      .no-print {
+        display: none !important;
+      }
+      .print-only {
+        display: block !important;
+      }
+      #printDocumentArea {
+        display: block !important;
+        box-shadow: none !important;
+        border: none !important;
+        padding: 0 !important;
+        margin: 0 !important;
+        width: 100% !important;
+        max-width: 100% !important;
+      }
+      table {
+        page-break-inside: auto;
+        border-collapse: collapse;
+        width: 100%;
+      }
+      tr {
+        page-break-inside: avoid;
+        page-break-after: auto;
+      }
+      thead {
+        display: table-header-group;
+      }
+      .page-break-before {
+        page-break-before: always;
+      }
+    }
+  </style>
+</head>
+<body class="min-h-screen flex flex-col">
+
+  <!-- Hidden File Input for JSON Restore -->
+  <input type="file" id="jsonImportInput" accept=".json,application/json" class="hidden" onchange="handleImportJSON(event)" />
+
+  <!-- Toast Notification Container -->
+  <div id="toastContainer" class="fixed bottom-5 right-5 z-50 flex flex-col gap-2 no-print pointer-events-none max-w-sm"></div>
+
+  <!-- Custom Modal Confirmation -->
+  <div id="confirmModal" class="fixed inset-0 z-50 hidden items-center justify-center bg-slate-900/60 backdrop-blur-sm p-4 no-print">
+    <div class="bg-white rounded-2xl max-w-md w-full p-6 shadow-2xl border border-slate-100">
+      <div class="flex items-center gap-3 mb-3">
+        <div class="w-10 h-10 rounded-full bg-amber-100 text-amber-600 flex items-center justify-center shrink-0">
+          <i class="fa-solid fa-triangle-exclamation text-lg"></i>
+        </div>
+        <h3 id="modalTitle" class="text-lg font-bold text-slate-900">Konfirmasi</h3>
+      </div>
+      <p id="modalMessage" class="text-sm text-slate-600 leading-relaxed mb-6">Apakah Anda yakin ingin melanjutkan?</p>
+      <div class="flex justify-end gap-2.5">
+        <button id="modalCancelBtn" class="px-4 py-2 rounded-xl text-sm font-medium text-slate-600 bg-slate-100 hover:bg-slate-200 transition cursor-pointer">Batal</button>
+        <button id="modalConfirmBtn" class="px-4 py-2 rounded-xl text-sm font-semibold text-white bg-emerald-600 hover:bg-emerald-700 transition cursor-pointer">Ya, Lanjutkan</button>
+      </div>
+    </div>
+  </div>
+
+  <!-- Cloud Sync Modal (Google Sheets / GAS) -->
+  <div id="cloudModal" class="fixed inset-0 z-50 hidden items-center justify-center bg-slate-900/65 backdrop-blur-sm p-4 no-print">
+    <div class="bg-white rounded-2xl max-w-lg w-full shadow-2xl border border-slate-200 overflow-hidden max-h-[90vh] flex flex-col">
+      <div class="px-6 py-4 bg-emerald-950 text-white flex items-center justify-between border-b-2 border-amber-400">
+        <div class="flex items-center gap-2.5">
+          <i class="fa-solid fa-cloud text-amber-300 text-lg"></i>
+          <div>
+            <h3 class="font-bold text-base">Sinkronisasi Cloud (Google Sheets)</h3>
+            <p class="text-[11px] text-emerald-200">Kolaborasi real-time antar Panitia Ramadhan 1448 H</p>
+          </div>
+        </div>
+        <button onclick="closeCloudModal()" class="text-emerald-200 hover:text-white p-1 cursor-pointer"><i class="fa-solid fa-xmark text-lg"></i></button>
+      </div>
+
+      <div class="p-6 space-y-4 overflow-y-auto text-sm">
+        <div id="cloudStatusBox" class="p-3 rounded-xl bg-slate-50 border border-slate-200 text-xs text-slate-600 flex items-start gap-2.5">
+          <i class="fa-solid fa-circle-info text-emerald-600 mt-0.5"></i>
+          <div id="cloudStatusText">Mode lokal aktif (tersimpan di browser perangkat ini). Masukkan URL Web App Google Apps Script untuk kolaborasi tim.</div>
+        </div>
+
+        <div>
+          <label class="block text-xs font-bold uppercase text-slate-600 mb-1">URL Web App Google Apps Script</label>
+          <input id="cloudUrlInput" type="url" placeholder="https://script.google.com/macros/s/...../exec" class="w-full px-3 py-2 rounded-xl border border-slate-300 text-xs font-mono focus:outline-none focus:ring-2 focus:ring-emerald-500" />
+        </div>
+
+        <div class="grid grid-cols-1 sm:grid-cols-2 gap-3">
+          <div>
+            <label class="block text-xs font-bold uppercase text-slate-600 mb-1">PIN Panitia</label>
+            <input id="cloudPinInput" type="password" placeholder="Default: 1448" class="w-full px-3 py-2 rounded-xl border border-slate-300 text-xs focus:outline-none focus:ring-2 focus:ring-emerald-500" />
+          </div>
+          <div>
+            <label class="block text-xs font-bold uppercase text-slate-600 mb-1">Nama Editor (Log)</label>
+            <input id="cloudEditorInput" type="text" placeholder="Contoh: Bendahara / Seksi Konsumsi" class="w-full px-3 py-2 rounded-xl border border-slate-300 text-xs focus:outline-none focus:ring-2 focus:ring-emerald-500" />
+          </div>
+        </div>
+
+        <div class="flex flex-wrap gap-2 pt-2">
+          <button onclick="saveCloudConfig()" class="px-3.5 py-2 rounded-xl text-xs font-semibold bg-slate-800 hover:bg-slate-900 text-white transition cursor-pointer">
+            <i class="fa-solid fa-floppy-disk mr-1"></i> Simpan Pengaturan
+          </button>
+          <button onclick="testCloudConnection()" class="px-3.5 py-2 rounded-xl text-xs font-semibold bg-slate-100 hover:bg-slate-200 text-slate-700 transition cursor-pointer">
+            <i class="fa-solid fa-plug-circle-check mr-1"></i> Tes Koneksi
+          </button>
+        </div>
+
+        <div class="border-t border-slate-200 pt-4 grid grid-cols-1 sm:grid-cols-2 gap-3">
+          <button onclick="pullFromCloud()" class="flex items-center justify-center gap-2 px-4 py-3 rounded-xl text-xs font-bold bg-blue-600 hover:bg-blue-700 text-white shadow-sm transition cursor-pointer">
+            <i class="fa-solid fa-cloud-arrow-down text-sm"></i>
+            <span>Ambil Data Cloud (Pull)</span>
+          </button>
+          <button onclick="pushToCloud()" class="flex items-center justify-center gap-2 px-4 py-3 rounded-xl text-xs font-bold bg-emerald-600 hover:bg-emerald-700 text-white shadow-sm transition cursor-pointer">
+            <i class="fa-solid fa-cloud-arrow-up text-sm"></i>
+            <span>Simpan ke Cloud (Push)</span>
+          </button>
+        </div>
+
+        <div class="border-t border-slate-200 pt-4">
+          <div class="text-xs font-bold text-slate-700 mb-2">Backup & Pindah Perangkat Offline (File JSON)</div>
+          <div class="flex flex-wrap gap-2">
+            <button onclick="exportBackupJSON()" class="inline-flex items-center gap-1.5 px-3.5 py-2 rounded-xl text-xs font-semibold bg-amber-100 hover:bg-amber-200 text-amber-900 transition cursor-pointer">
+              <i class="fa-solid fa-download"></i> Unduh Backup JSON
+            </button>
+            <button onclick="document.getElementById('jsonImportInput').click()" class="inline-flex items-center gap-1.5 px-3.5 py-2 rounded-xl text-xs font-semibold bg-emerald-100 hover:bg-emerald-200 text-emerald-900 transition cursor-pointer">
+              <i class="fa-solid fa-upload"></i> Pulihkan dari JSON
+            </button>
+          </div>
+        </div>
+      </div>
+    </div>
+  </div>
+
+  <!-- WhatsApp Share Modal -->
+  <div id="waModal" class="fixed inset-0 z-50 hidden items-center justify-center bg-slate-900/65 backdrop-blur-sm p-4 no-print">
+    <div class="bg-white rounded-2xl max-w-lg w-full shadow-2xl border border-slate-200 overflow-hidden max-h-[90vh] flex flex-col">
+      <div class="px-6 py-4 bg-emerald-900 text-white flex items-center justify-between border-b-2 border-amber-400">
+        <div class="flex items-center gap-2.5">
+          <i class="fa-brands fa-whatsapp text-emerald-300 text-xl"></i>
+          <div>
+            <h3 class="font-bold text-base">Bagikan Laporan ke Grup WhatsApp</h3>
+            <p class="text-[11px] text-emerald-200">Pilih format pesan siap kirim untuk grup Takmir / Warga PCGP</p>
+          </div>
+        </div>
+        <button onclick="closeWaModal()" class="text-emerald-200 hover:text-white p-1 cursor-pointer"><i class="fa-solid fa-xmark text-lg"></i></button>
+      </div>
+
+      <div class="p-6 space-y-4 overflow-y-auto">
+        <div class="flex gap-2">
+          <button id="waModeRabBtn" onclick="setWaMode('rab')" class="flex-1 py-2 px-3 rounded-xl text-xs font-bold bg-emerald-700 text-white transition cursor-pointer">
+            Ringkasan RAB & Open Donasi
+          </button>
+          <button id="waModeLpjBtn" onclick="setWaMode('lpj')" class="flex-1 py-2 px-3 rounded-xl text-xs font-bold bg-slate-100 text-slate-700 hover:bg-slate-200 transition cursor-pointer">
+            Update Realisasi & Saldo Kas
+          </button>
+        </div>
+
+        <textarea id="waMessagePreview" rows="12" class="w-full p-3 rounded-xl border border-slate-300 bg-slate-50 text-xs font-mono leading-relaxed text-slate-800 focus:outline-none focus:ring-2 focus:ring-emerald-500"></textarea>
+
+        <div class="flex flex-wrap justify-end gap-2">
+          <button onclick="copyWaMessage()" class="inline-flex items-center gap-1.5 px-4 py-2.5 rounded-xl text-xs font-semibold bg-slate-100 hover:bg-slate-200 text-slate-800 transition cursor-pointer">
+            <i class="fa-regular fa-copy"></i> Salin Teks
+          </button>
+          <button onclick="openWhatsAppLink()" class="inline-flex items-center gap-1.5 px-4 py-2.5 rounded-xl text-xs font-bold bg-emerald-600 hover:bg-emerald-700 text-white shadow-sm transition cursor-pointer">
+            <i class="fa-brands fa-whatsapp text-sm"></i> Kirim via WhatsApp
+          </button>
+        </div>
+      </div>
+    </div>
+  </div>
+
+  <!-- Baca Saya / Panduan & Lisensi Modal -->
+  <div id="readmeModal" class="fixed inset-0 z-50 hidden items-center justify-center bg-slate-900/65 backdrop-blur-sm p-4 no-print">
+    <div class="bg-white rounded-2xl max-w-2xl w-full shadow-2xl border border-slate-200 overflow-hidden max-h-[88vh] flex flex-col">
+      <div class="px-6 py-4 bg-emerald-950 text-white flex items-center justify-between border-b-2 border-amber-400">
+        <div class="flex items-center gap-2.5">
+          <i class="fa-solid fa-book-open text-amber-300 text-lg"></i>
+          <div>
+            <h3 class="font-bold text-base">Baca Saya — Panduan & Lisensi</h3>
+            <p class="text-[11px] text-emerald-200">Sistem RAB, Open Donasi & LPJ Panitia Ramadhan 1448 H</p>
+          </div>
+        </div>
+        <button onclick="closeReadmeModal()" class="text-emerald-200 hover:text-white p-1 cursor-pointer"><i class="fa-solid fa-xmark text-lg"></i></button>
+      </div>
+      <div class="p-6 space-y-4 overflow-y-auto text-xs sm:text-sm text-slate-700 leading-relaxed">
+        <div>
+          <h4 class="font-bold text-slate-900 mb-1">1. Penggunaan Offline & Backup Mandiri</h4>
+          <p>Seluruh perubahan otomatis tersimpan di browser perangkat Anda (<code>localStorage</code>). Untuk memindahkan data ke HP/laptop panitia lain tanpa Google Sheets, gunakan tombol <strong>Sync Cloud → Unduh Backup JSON</strong>, kirim file via WA, lalu buka lewat <strong>Pulihkan dari JSON</strong>.</p>
+        </div>
+        <div>
+          <h4 class="font-bold text-slate-900 mb-1">2. Kolaborasi Tim via Google Sheets (Gratis)</h4>
+          <ol class="list-decimal list-inside space-y-1">
+            <li>Buat Google Sheets baru di Google Drive.</li>
+            <li>Buka menu <strong>Ekstensi → Apps Script</strong>, tempel isi file <code>Code.gs</code>, lalu simpan.</li>
+            <li>Klik <strong>Terapkan (Deploy) → Deployment baru → Aplikasi web</strong> (Jalankan sebagai: <em>Saya</em>, Akses: <em>Siapa saja</em>).</li>
+            <li>Salin URL Web App yang muncul, lalu tempel di tombol <strong>Sync Cloud</strong> di kanan atas aplikasi ini beserta PIN Panitia (default: <code>1448</code>).</li>
+            <li>Gunakan <strong>Ambil Data Cloud (Pull)</strong> sebelum mulai mengedit agar selalu mendapat versi terbaru, lalu <strong>Simpan ke Cloud (Push)</strong> setelah selesai.</li>
+          </ol>
+        </div>
+        <div>
+          <h4 class="font-bold text-slate-900 mb-1">3. Alur RAB menuju LPJ</h4>
+          <p>Susun rencana anggaran di <strong>Tab 1–4</strong>. Saat bulan Ramadhan berjalan, catat setiap donasi masuk dan nota belanja riil di <strong>Tab 5 (Donasi & Realisasi)</strong>. Gunakan <strong>Tab 7</strong> untuk mencetak dokumen resmi <strong>RAB</strong> atau <strong>LPJ</strong> ke PDF/A4.</p>
+        </div>
+        <div class="p-3.5 rounded-xl bg-slate-50 border border-slate-200 text-xs text-slate-600">
+          <div class="font-bold text-slate-800 mb-1">Lisensi MIT (Open Source)</div>
+          Copyright &copy; 2026–2027 Panitia Ramadhan Masjid Al-Marhamah PCGP / <strong>fatur62</strong>. Bebas digunakan, dimodifikasi, dan disebarluaskan untuk keperluan manajemen masjid dan kegiatan sosial kemasyarakatan tanpa biaya lisensi.
+        </div>
+      </div>
+    </div>
+  </div>
+
+  <!-- TOP HEADER & BRANDING -->
+  <header class="bg-gradient-to-r from-emerald-950 via-emerald-900 to-emerald-800 text-white shadow-lg border-b-4 border-amber-400 no-print">
+    <div class="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 py-4 sm:py-5">
+      <div class="flex flex-col lg:flex-row lg:items-center lg:justify-between gap-4">
+        <!-- Editable Title & Organizer -->
+        <div class="flex items-start gap-3.5 flex-1">
+          <div class="w-12 h-12 rounded-2xl bg-amber-400/15 border border-amber-400/40 flex items-center justify-center shrink-0 mt-0.5 text-amber-300 shadow-inner">
+            <i class="fa-solid fa-mosque text-2xl"></i>
+          </div>
+          <div class="flex-1 min-w-0">
+            <div class="flex flex-wrap items-center gap-2 mb-1">
+              <span class="inline-flex items-center gap-1.5 px-2.5 py-0.5 rounded-full text-[11px] font-semibold bg-amber-400/20 text-amber-200 border border-amber-400/30">
+                <i class="fa-solid fa-calculator text-[10px]"></i> Sistem RAB, Donasi & LPJ • 1448 H
+              </span>
+              <span id="saveIndicator" class="text-[11px] text-emerald-300/90 inline-flex items-center gap-1">
+                <i class="fa-solid fa-cloud-check"></i> Tersimpan lokal
+              </span>
+              <span class="inline-flex items-center gap-1.5 px-2 py-0.5 rounded-full text-[10px] font-mono bg-emerald-950/70 text-emerald-300 border border-emerald-500/40">
+                <span class="w-1.5 h-1.5 rounded-full bg-emerald-400 dev-pulse"></span>
+                developer : fatur62
+              </span>
+            </div>
+            <input
+              id="headerTitleInput"
+              type="text"
+              class="w-full bg-transparent hover:bg-white/10 focus:bg-white/15 focus:outline-none focus:ring-2 focus:ring-amber-400 rounded-lg px-2 -mx-2 py-0.5 text-base sm:text-xl font-extrabold tracking-tight text-white transition"
+              title="Klik untuk mengedit judul kegiatan"
+            />
+            <input
+              id="headerOrganizerInput"
+              type="text"
+              class="w-full bg-transparent hover:bg-white/10 focus:bg-white/15 focus:outline-none focus:ring-2 focus:ring-amber-400 rounded-lg px-2 -mx-2 py-0.5 text-xs sm:text-sm text-emerald-100/90 font-medium transition mt-0.5"
+              title="Klik untuk mengedit nama penyelenggara"
+            />
+          </div>
+        </div>
+
+        <!-- Quick Action Buttons -->
+        <div class="flex flex-wrap items-center gap-2 shrink-0">
+          <button
+            onclick="openCloudModal()"
+            id="cloudHeaderBtn"
+            class="inline-flex items-center gap-1.5 px-3 py-2 rounded-xl text-xs font-semibold bg-emerald-800/90 hover:bg-emerald-700 text-emerald-100 border border-emerald-500/60 transition cursor-pointer"
+            title="Sinkronisasi Google Sheets & Backup JSON"
+          >
+            <i class="fa-solid fa-cloud text-amber-300"></i>
+            <span id="cloudBtnLabel">Sync Cloud / JSON</span>
+          </button>
+          <button
+            onclick="openWaModal()"
+            class="inline-flex items-center gap-1.5 px-3 py-2 rounded-xl text-xs font-semibold bg-emerald-600 hover:bg-emerald-500 text-white border border-emerald-400/40 transition cursor-pointer"
+            title="Kirim ringkasan RAB / LPJ ke WhatsApp"
+          >
+            <i class="fa-brands fa-whatsapp text-sm"></i>
+            <span>Share WA</span>
+          </button>
+          <button
+            onclick="exportToCSV()"
+            class="inline-flex items-center gap-1.5 px-3 py-2 rounded-xl text-xs font-medium bg-white/10 hover:bg-white/20 text-white border border-white/20 transition cursor-pointer"
+            title="Unduh tabel lengkap RAB & LPJ dalam format CSV/Excel"
+          >
+            <i class="fa-solid fa-file-excel text-emerald-300"></i>
+            <span>CSV/Excel</span>
+          </button>
+          <button
+            onclick="printOfficialDoc('rab')"
+            class="inline-flex items-center gap-1.5 px-3.5 py-2 rounded-xl text-xs font-bold bg-amber-400 hover:bg-amber-300 text-emerald-950 shadow-md transition cursor-pointer"
+            title="Cetak dokumen resmi atau simpan PDF"
+          >
+            <i class="fa-solid fa-print"></i>
+            <span>Cetak PDF</span>
+          </button>
+          <button
+            onclick="openReadmeModal()"
+            class="inline-flex items-center gap-1.5 px-2.5 py-2 rounded-xl text-xs font-medium bg-white/10 hover:bg-white/20 text-emerald-100 border border-white/15 transition cursor-pointer"
+            title="Baca Panduan & Lisensi"
+          >
+            <i class="fa-solid fa-book-open"></i>
+            <span class="hidden sm:inline">Baca Saya</span>
+          </button>
+          <button
+            onclick="confirmResetDefault()"
+            class="inline-flex items-center justify-center w-8 h-8 rounded-xl text-xs bg-rose-900/50 hover:bg-rose-800/80 text-rose-200 border border-rose-500/30 transition cursor-pointer"
+            title="Reset seluruh data ke template default 1448 H"
+          >
+            <i class="fa-solid fa-rotate-left"></i>
+          </button>
+        </div>
+      </div>
+    </div>
+  </header>
+
+  <!-- REAL-TIME KPI SUMMARY CARDS -->
+  <section class="max-w-7xl mx-auto w-full px-4 sm:px-6 lg:px-8 pt-5 pb-2 no-print">
+    <div class="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-4 gap-3.5">
+      <!-- KPI 1: Total RAB Bersih -->
+      <div class="bg-white rounded-2xl p-4 shadow-xs border border-slate-200/80">
+        <div class="flex items-center justify-between mb-1.5">
+          <span class="text-[11px] font-bold uppercase tracking-wider text-slate-500">Total RAB Bersih</span>
+          <span class="w-8 h-8 rounded-xl bg-emerald-50 text-emerald-600 flex items-center justify-center">
+            <i class="fa-solid fa-shield-halved text-sm"></i>
+          </span>
+        </div>
+        <div id="kpiNetRAB" class="text-xl font-extrabold text-slate-900 tracking-tight">Rp 0</div>
+        <div class="mt-1.5 flex items-center justify-between text-xs">
+          <span class="text-emerald-700 font-medium"><i class="fa-solid fa-circle-check mr-1"></i>Anti-Hitung Ganda</span>
+          <span id="kpiRealizedPctBadge" class="text-slate-500 font-semibold">Serapan: 0%</span>
+        </div>
+      </div>
+
+      <!-- KPI 2: Kesanggupan Majelis Taklim -->
+      <div class="bg-white rounded-2xl p-4 shadow-xs border border-slate-200/80">
+        <div class="flex items-center justify-between mb-1.5">
+          <span class="text-[11px] font-bold uppercase tracking-wider text-slate-500">Swadaya Jamaah / MT</span>
+          <span class="w-8 h-8 rounded-xl bg-teal-50 text-teal-600 flex items-center justify-center">
+            <i class="fa-solid fa-people-group text-sm"></i>
+          </span>
+        </div>
+        <div id="kpiMTCommitment" class="text-xl font-extrabold text-teal-700 tracking-tight">Rp 0</div>
+        <div id="kpiMTBoxInfo" class="mt-1.5 text-xs text-slate-500">Total 0 box sebulan</div>
+      </div>
+
+      <!-- KPI 3: Subsidi Kas Takmir & Saldo Kas -->
+      <div class="bg-white rounded-2xl p-4 shadow-xs border border-slate-200/80">
+        <div class="flex items-center justify-between mb-1.5">
+          <span class="text-[11px] font-bold uppercase tracking-wider text-slate-500">Subsidi Kas Takmir</span>
+          <span class="w-8 h-8 rounded-xl bg-blue-50 text-blue-600 flex items-center justify-center">
+            <i class="fa-solid fa-landmark text-sm"></i>
+          </span>
+        </div>
+        <div id="kpiTakmirSubsidy" class="text-xl font-extrabold text-blue-700 tracking-tight">Rp 0</div>
+        <div id="kpiTakmirBreakdown" class="mt-1.5 text-xs text-slate-500">Takjil + Kegiatan Lainnya</div>
+      </div>
+
+      <!-- KPI 4: Target Open Donasi Tunai & Progress Riil -->
+      <div class="bg-gradient-to-br from-amber-50 to-orange-50/70 rounded-2xl p-4 shadow-xs border border-amber-200/90">
+        <div class="flex items-center justify-between mb-1.5">
+          <div>
+            <span class="text-[11px] font-bold uppercase tracking-wider text-amber-800 block">Open Donasi Uang (Aktif)</span>
+            <span id="kpiGoodsStatusBadge" class="inline-flex items-center gap-1 text-[10px] font-bold text-emerald-800 bg-emerald-100 border border-emerald-300 px-1.5 py-0.5 rounded-md mt-0.5">
+              <i class="fa-solid fa-lock text-[9px]"></i> Donasi Barang Ditutup
+            </span>
+          </div>
+          <span class="w-8 h-8 rounded-xl bg-amber-400/25 text-amber-700 flex items-center justify-center shrink-0">
+            <i class="fa-solid fa-hand-holding-heart text-sm"></i>
+          </span>
+        </div>
+        <div id="kpiOpenDonation" class="text-xl font-extrabold text-amber-700 tracking-tight">Rp 0</div>
+        <div class="mt-2">
+          <div class="flex justify-between text-[11px] font-semibold text-amber-900 mb-1">
+            <span id="kpiDonationRealizedLabel">Terkumpul: Rp 0</span>
+            <span id="kpiDonationRealizedPct">0%</span>
+          </div>
+          <div class="w-full bg-amber-200/80 rounded-full h-2 overflow-hidden">
+            <div id="kpiDonationRealizedBar" class="bg-emerald-600 h-2 rounded-full transition-all duration-300" style="width: 0%"></div>
+          </div>
+        </div>
+      </div>
+    </div>
+  </section>
+
+  <!-- NAVIGATION TABS -->
+  <nav class="max-w-7xl mx-auto w-full px-4 sm:px-6 lg:px-8 pt-3 no-print">
+    <div class="bg-white p-2 rounded-2xl shadow-xs border border-slate-200/80 grid grid-cols-2 sm:flex sm:flex-wrap gap-1.5">
+      <button onclick="switchTab('tab1')" id="btn-tab1" class="tab-btn flex items-center gap-1.5 px-3.5 py-2.5 rounded-xl text-xs sm:text-sm font-semibold whitespace-nowrap transition cursor-pointer">
+        <i class="fa-solid fa-chart-pie"></i>
+        <span>1. Rekap & Pendanaan</span>
+      </button>
+      <button onclick="switchTab('tab2')" id="btn-tab2" class="tab-btn flex items-center gap-1.5 px-3.5 py-2.5 rounded-xl text-xs sm:text-sm font-semibold whitespace-nowrap transition cursor-pointer">
+        <i class="fa-solid fa-utensils"></i>
+        <span>2. RAB Takjil</span>
+      </button>
+      <button onclick="switchTab('tab3')" id="btn-tab3" class="tab-btn flex items-center gap-1.5 px-3.5 py-2.5 rounded-xl text-xs sm:text-sm font-semibold whitespace-nowrap transition cursor-pointer">
+        <i class="fa-solid fa-children"></i>
+        <span>3. TPA & Remais</span>
+      </button>
+      <button onclick="switchTab('tab4')" id="btn-tab4" class="tab-btn flex items-center gap-1.5 px-3.5 py-2.5 rounded-xl text-xs sm:text-sm font-semibold whitespace-nowrap transition cursor-pointer">
+        <i class="fa-solid fa-list-check"></i>
+        <span>4. Kegiatan Lain</span>
+      </button>
+      <button onclick="switchTab('tab5')" id="btn-tab5" class="tab-btn flex items-center gap-1.5 px-3.5 py-2.5 rounded-xl text-xs sm:text-sm font-semibold whitespace-nowrap transition cursor-pointer">
+        <i class="fa-solid fa-wallet text-amber-500"></i>
+        <span>5. Donasi & Realisasi (LPJ)</span>
+      </button>
+      <button onclick="switchTab('tab6')" id="btn-tab6" class="tab-btn flex items-center gap-1.5 px-3.5 py-2.5 rounded-xl text-xs sm:text-sm font-semibold whitespace-nowrap transition cursor-pointer">
+        <i class="fa-solid fa-user-tag"></i>
+        <span>6. Filter Pelaksana</span>
+      </button>
+      <button onclick="switchTab('tab7')" id="btn-tab7" class="tab-btn col-span-2 sm:col-span-1 flex items-center justify-center sm:justify-start gap-1.5 px-3.5 py-2.5 rounded-xl text-xs sm:text-sm font-semibold whitespace-nowrap transition cursor-pointer">
+        <i class="fa-solid fa-file-signature"></i>
+        <span>7. Cetak Resmi</span>
+      </button>
+    </div>
+  </nav>
+
+  <!-- MAIN CONTENT WORKSPACE -->
+  <main class="max-w-7xl mx-auto w-full px-4 sm:px-6 lg:px-8 py-5 flex-1">
+
+    <!-- ========================================================= -->
+    <!-- TAB 1: REKAPITULASI & PENDANAAN                           -->
+    <!-- ========================================================= -->
+    <div id="tab1" class="tab-panel space-y-6 no-print">
+      <div class="grid grid-cols-1 lg:grid-cols-12 gap-6">
+        <!-- Left Column: Rekapitulasi Anggaran (7 cols) -->
+        <div class="lg:col-span-7 bg-white rounded-2xl shadow-xs border border-slate-200/80 overflow-hidden flex flex-col">
+          <div class="px-6 py-4 border-b border-slate-100 bg-slate-50/70 flex items-center justify-between">
+            <div>
+              <h2 class="text-base sm:text-lg font-bold text-slate-900">Rekapitulasi Anggaran & Kebutuhan Dana</h2>
+              <p class="text-xs text-slate-500 mt-0.5">Konsolidasi otomatis lintas sub-anggaran dengan proteksi penghitungan ganda</p>
+            </div>
+            <span class="px-2.5 py-1 rounded-lg bg-emerald-100 text-emerald-800 text-xs font-semibold">Otomatis</span>
+          </div>
+
+          <div class="p-6 overflow-x-auto flex-1">
+            <table class="w-full text-sm text-left">
+              <thead>
+                <tr class="border-b-2 border-slate-200 text-xs font-bold uppercase text-slate-500">
+                  <th class="py-3 pr-4">Uraian Pos Anggaran</th>
+                  <th class="py-3 text-right">Jumlah</th>
+                </tr>
+              </thead>
+              <tbody class="divide-y divide-slate-100">
+                <tr>
+                  <td class="py-3.5 pr-3 font-medium text-slate-800">
+                    <div class="flex flex-wrap items-center gap-2">
+                      <span>A. Penyediaan takjil / ifthar</span>
+                      <button onclick="switchTab('tab2')" class="inline-flex items-center gap-1 px-2 py-0.5 rounded-lg text-[11px] font-bold bg-emerald-50 hover:bg-emerald-100 text-emerald-700 border border-emerald-200 transition cursor-pointer">
+                        <i class="fa-solid fa-pen-to-square"></i> Edit
+                      </button>
+                    </div>
+                    <span id="recapTakjilSub" class="block text-xs text-slate-400 font-normal mt-0.5">Total kebutuhan penyediaan takjil</span>
+                  </td>
+                  <td id="recapTakjilTotal" class="py-3.5 text-right font-semibold text-slate-900 whitespace-nowrap">Rp 0</td>
+                </tr>
+                <tr>
+                  <td class="py-3.5 pr-3 font-medium text-slate-800">
+                    <div class="flex flex-wrap items-center gap-2">
+                      <span>B. TPA dan kegiatan Remais</span>
+                      <button onclick="switchTab('tab3')" class="inline-flex items-center gap-1 px-2 py-0.5 rounded-lg text-[11px] font-bold bg-emerald-50 hover:bg-emerald-100 text-emerald-700 border border-emerald-200 transition cursor-pointer">
+                        <i class="fa-solid fa-pen-to-square"></i> Edit
+                      </button>
+                    </div>
+                    <span class="block text-xs text-slate-400 font-normal mt-0.5">Rincian perlengkapan, konsumsi, dan dekorasi TPA/Remais</span>
+                  </td>
+                  <td id="recapTpaTotal" class="py-3.5 text-right font-semibold text-slate-900 whitespace-nowrap">Rp 0</td>
+                </tr>
+                <tr>
+                  <td class="py-3.5 pr-3 font-medium text-slate-800">
+                    <div class="flex flex-wrap items-center gap-2">
+                      <span>C. Kegiatan Ramadhan lainnya (termasuk TPA/Remais)</span>
+                      <button onclick="switchTab('tab4')" class="inline-flex items-center gap-1 px-2 py-0.5 rounded-lg text-[11px] font-bold bg-emerald-50 hover:bg-emerald-100 text-emerald-700 border border-emerald-200 transition cursor-pointer">
+                        <i class="fa-solid fa-pen-to-square"></i> Edit
+                      </button>
+                    </div>
+                    <span class="block text-xs text-slate-400 font-normal mt-0.5">Honor imam/ustadz, kebersihan, keamanan, konsumsi, & baris tautan TPA/Remais</span>
+                  </td>
+                  <td id="recapOtherTotal" class="py-3.5 text-right font-semibold text-slate-900 whitespace-nowrap">Rp 0</td>
+                </tr>
+                <tr class="bg-slate-50/80">
+                  <td class="py-3 pr-4 font-semibold text-slate-700">Jumlah jika seluruh tabel dijumlahkan (Kotor)</td>
+                  <td id="recapGrossTotal" class="py-3 text-right font-bold text-slate-800 whitespace-nowrap">Rp 0</td>
+                </tr>
+                <tr class="bg-amber-50/60 text-amber-900">
+                  <td class="py-3 pr-4 font-medium">
+                    <div class="flex items-center gap-2">
+                      <i class="fa-solid fa-link-slash text-amber-600"></i>
+                      <span>Pengurang: pos TPA/Remais yang tercantum kembali pada bagian C</span>
+                    </div>
+                  </td>
+                  <td id="recapDeductTpa" class="py-3 text-right font-semibold text-amber-700 whitespace-nowrap">(Rp 0)</td>
+                </tr>
+                <tr class="bg-emerald-900 text-white">
+                  <td class="py-4 px-3 rounded-l-xl font-bold text-sm sm:text-base">TOTAL RAB TANPA PENGHITUNGAN GANDA</td>
+                  <td id="recapNetTotal" class="py-4 px-3 rounded-r-xl text-right font-extrabold text-base sm:text-lg text-amber-300 whitespace-nowrap">Rp 0</td>
+                </tr>
+              </tbody>
+            </table>
+            <div class="mt-4 p-3 rounded-xl bg-emerald-50/70 border border-emerald-200/80 flex flex-col sm:flex-row sm:items-center justify-between gap-2 text-xs text-emerald-900">
+              <span><i class="fa-solid fa-circle-info text-emerald-600 mr-1"></i> <strong>Cara Edit RAB:</strong> Klik tombol <strong>Edit</strong> di samping Pos A/B/C atau pilih Tab 2, 3, 4. Untuk catat donasi uang masuk, buka Tab 5.</span>
+              <button onclick="switchTab('tab5')" class="inline-flex items-center justify-center gap-1.5 px-3 py-1.5 rounded-xl bg-amber-400 hover:bg-amber-300 text-emerald-950 font-bold shrink-0 cursor-pointer transition">
+                <i class="fa-solid fa-wallet"></i> Catat Donasi Uang
+              </button>
+            </div>
+          </div>
+        </div>
+
+        <!-- Right Column: Simulasi Sumber Dana (5 cols) -->
+        <div class="lg:col-span-5 bg-white rounded-2xl shadow-xs border border-slate-200/80 overflow-hidden flex flex-col">
+          <div class="px-6 py-4 border-b border-slate-100 bg-emerald-50/60">
+            <h2 class="text-base sm:text-lg font-bold text-emerald-950">Rencana & Simulasi Sumber Dana</h2>
+            <p class="text-xs text-emerald-800/80 mt-0.5">Ubah subsidi kas Takmir untuk menghitung target Open Donasi</p>
+          </div>
+
+          <div class="p-6 space-y-4 flex-1">
+            <!-- Breakdown Takjil -->
+            <div class="p-4 rounded-xl bg-slate-50 border border-slate-200/70 space-y-2.5">
+              <div class="flex items-center justify-between">
+                <span class="text-xs font-bold uppercase tracking-wider text-slate-600">1. Pendanaan Pos Takjil / Ifthar</span>
+                <span id="simTakjilNeed" class="text-xs font-bold text-slate-800">Rp 0</span>
+              </div>
+              <div class="flex justify-between text-xs text-slate-600">
+                <span>Kesanggupan Majelis Taklim / Jamaah</span>
+                <span id="simMtCommit" class="font-semibold text-teal-700">- Rp 0</span>
+              </div>
+              <div id="simTakjilLumpsumNote" class="flex justify-between text-xs text-slate-600">
+                <span>Penyesuaian Lumpsum Minggu V*</span>
+                <span id="simTakjilAdjustment" class="font-semibold text-slate-700">+ Rp 0</span>
+              </div>
+              <div class="flex justify-between text-xs font-semibold text-slate-800 pt-1 border-t border-slate-200">
+                <span>Kekurangan Tanggungan Takmir</span>
+                <span id="simTakjilDeficitBeforeSubsidy">Rp 0</span>
+              </div>
+              <div class="flex items-center justify-between gap-2 pt-1">
+                <label for="inputSubsidiTakjil" class="text-xs font-medium text-blue-800">Subsidi Kas Takmir (Takjil):</label>
+                <div class="relative w-40">
+                  <span class="absolute left-2.5 top-1/2 -translate-y-1/2 text-xs font-semibold text-slate-400">Rp</span>
+                  <input
+                    id="inputSubsidiTakjil"
+                    type="number"
+                    step="500000"
+                    class="w-full pl-8 pr-2.5 py-1.5 text-right text-xs font-bold text-blue-900 bg-white border border-blue-200 rounded-lg focus:outline-none focus:ring-2 focus:ring-emerald-500"
+                    onchange="updateSubsidy('takjil', this.value)"
+                  />
+                </div>
+              </div>
+              <div class="flex justify-between items-center pt-2 border-t border-dashed border-amber-300 text-xs font-bold text-amber-800">
+                <span>Target Open Donasi Takjil</span>
+                <span id="simOpenDonationTakjil" class="text-sm">Rp 0</span>
+              </div>
+            </div>
+
+            <!-- Breakdown Kegiatan Lainnya -->
+            <div class="p-4 rounded-xl bg-slate-50 border border-slate-200/70 space-y-2.5">
+              <div class="flex items-center justify-between">
+                <span class="text-xs font-bold uppercase tracking-wider text-slate-600">2. Pendanaan Kegiatan Lainnya (+TPA)</span>
+                <span id="simOtherNeed" class="text-xs font-bold text-slate-800">Rp 0</span>
+              </div>
+              <div class="flex items-center justify-between gap-2">
+                <label for="inputSubsidiOther" class="text-xs font-medium text-blue-800">Subsidi Kas Takmir (Lainnya):</label>
+                <div class="relative w-40">
+                  <span class="absolute left-2.5 top-1/2 -translate-y-1/2 text-xs font-semibold text-slate-400">Rp</span>
+                  <input
+                    id="inputSubsidiOther"
+                    type="number"
+                    step="500000"
+                    class="w-full pl-8 pr-2.5 py-1.5 text-right text-xs font-bold text-blue-900 bg-white border border-blue-200 rounded-lg focus:outline-none focus:ring-2 focus:ring-emerald-500"
+                    onchange="updateSubsidy('other', this.value)"
+                  />
+                </div>
+              </div>
+              <div class="flex justify-between items-center pt-2 border-t border-dashed border-amber-300 text-xs font-bold text-amber-800">
+                <span>Target Open Donasi Lainnya</span>
+                <span id="simOpenDonationOther" class="text-sm">Rp 0</span>
+              </div>
+            </div>
+
+            <!-- Total Open Donasi Tunai -->
+            <div class="p-4 rounded-xl bg-gradient-to-r from-amber-500 to-amber-600 text-white shadow-sm flex items-center justify-between">
+              <div>
+                <div class="text-xs font-semibold text-amber-100 uppercase tracking-wider">Total Target Open Donasi Tunai</div>
+                <div id="simOpenDonationFormula" class="text-[11px] text-amber-100/90 mt-0.5">Rp 0 + Rp 0</div>
+              </div>
+              <div id="simOpenDonationTotal" class="text-xl font-extrabold">Rp 0</div>
+            </div>
+
+            <!-- Coverage bar (Rencana) -->
+            <div class="pt-1">
+              <div class="flex justify-between text-xs font-semibold text-slate-600 mb-1">
+                <span>Rencana Terkover (Swadaya MT + Subsidi Takmir)</span>
+                <span id="planCoveredPercent">0%</span>
+              </div>
+              <div class="w-full bg-slate-200 rounded-full h-2 overflow-hidden">
+                <div id="planCoveredBar" class="bg-emerald-600 h-2 rounded-full transition-all duration-300" style="width: 0%"></div>
+              </div>
+            </div>
+          </div>
+        </div>
+      </div>
+
+      <!-- Bottom Row: Donasi Barang (Non-Tunai) & Catatan Audit Klarifikasi -->
+      <div class="grid grid-cols-1 lg:grid-cols-12 gap-6">
+        <!-- Donasi Barang Non-Tunai (6 cols) -->
+        <div class="lg:col-span-6 bg-white rounded-2xl shadow-xs border border-slate-200/80 overflow-hidden">
+          <div class="px-6 py-4 border-b border-slate-100 flex flex-wrap items-center justify-between gap-2 bg-slate-50/70">
+            <div>
+              <h3 class="text-base font-bold text-slate-900 flex items-center gap-2">
+                <i class="fa-solid fa-box-open text-emerald-600"></i>
+                <span>Donasi Barang (Non-Tunai)</span>
+                <span id="goodsStatusPill" class="px-2 py-0.5 rounded-full text-[10px] font-extrabold uppercase tracking-wide bg-emerald-100 text-emerald-800 border border-emerald-300">Ditutup • Tercukupi</span>
+              </h3>
+              <p class="text-xs text-slate-500 mt-0.5">Terpisah dari neraca kas uang tunai</p>
+            </div>
+            <div class="flex items-center gap-1.5">
+              <button id="toggleGoodsClosedBtn" onclick="toggleGoodsDonationClosed()" class="inline-flex items-center gap-1.5 px-3 py-1.5 rounded-xl text-xs font-semibold bg-slate-200 hover:bg-slate-300 text-slate-800 transition cursor-pointer">
+                <i class="fa-solid fa-lock-open"></i> Buka Kembali
+              </button>
+              <button id="addGoodsBtn" onclick="addGoodsDonation()" class="inline-flex items-center gap-1.5 px-3 py-1.5 rounded-xl text-xs font-semibold bg-emerald-600 hover:bg-emerald-700 text-white transition cursor-pointer">
+                <i class="fa-solid fa-plus"></i> Tambah
+              </button>
+            </div>
+          </div>
+          <div id="goodsClosedBanner" class="mx-6 mt-4 p-3.5 rounded-xl bg-emerald-50 border border-emerald-300 text-emerald-950 flex items-start gap-2.5 text-xs">
+            <i class="fa-solid fa-circle-check text-emerald-600 text-base mt-0.5 shrink-0"></i>
+            <div>
+              <strong class="block text-emerald-900">Donasi Barang Ditutup (Sudah Tercukupi)</strong>
+              Alhamdulillah kebutuhan donasi barang telah terpenuhi. Penggalangan donasi yang masih berjalan saat ini <strong>khusus berupa Donasi Uang Tunai / Transfer</strong>.
+            </div>
+          </div>
+          <div class="p-6 overflow-x-auto">
+            <table class="w-full text-sm text-left">
+              <thead>
+                <tr class="border-b border-slate-200 text-xs font-bold uppercase text-slate-500">
+                  <th class="py-2.5 pr-2 w-8">No</th>
+                  <th class="py-2.5 px-2">Jenis Barang</th>
+                  <th class="py-2.5 px-2 w-20 text-right">Target</th>
+                  <th class="py-2.5 px-2 w-20 text-right">Masuk</th>
+                  <th class="py-2.5 px-2 w-20">Satuan</th>
+                  <th class="py-2.5 px-2">Keterangan</th>
+                  <th class="py-2.5 pl-2 w-8 text-center">Hapus</th>
+                </tr>
+              </thead>
+              <tbody id="goodsDonationTbody" class="divide-y divide-slate-100"></tbody>
+            </table>
+          </div>
+        </div>
+
+        <!-- Panel Catatan Audit & Klarifikasi (6 cols) -->
+        <div class="lg:col-span-6 bg-white rounded-2xl shadow-xs border border-slate-200/80 overflow-hidden">
+          <div class="px-6 py-4 border-b border-slate-100 bg-amber-50/70 flex items-center gap-2.5">
+            <i class="fa-solid fa-clipboard-check text-amber-600 text-lg"></i>
+            <div>
+              <h3 class="text-base font-bold text-slate-900">Panel Audit & Catatan Panitia 1448 H</h3>
+              <p class="text-xs text-slate-600">Validasi integritas rumus & catatan khusus yang ikut tercetak</p>
+            </div>
+          </div>
+          <div class="p-6 space-y-3 text-xs sm:text-sm">
+            <div class="p-3 rounded-xl bg-emerald-50/80 border border-emerald-200 text-emerald-950 flex items-start gap-2.5">
+              <i class="fa-solid fa-circle-check text-emerald-600 mt-0.5"></i>
+              <div>
+                <span class="font-bold block">1. Proteksi Penghitungan Ganda (TPA & Remais)</span>
+                <span class="text-xs text-emerald-800 leading-relaxed">
+                  Operasional TPA & Remais (<span id="auditTpaVal" class="font-semibold">Rp 0</span>) tertaut otomatis ke Tab 4 dan dikurangkan satu kali pada Rekapitulasi Utama.
+                </span>
+              </div>
+            </div>
+
+            <div class="p-3 rounded-xl bg-amber-50 border border-amber-200 text-amber-950 flex items-start gap-2.5">
+              <i class="fa-solid fa-triangle-exclamation text-amber-600 mt-0.5"></i>
+              <div class="flex-1">
+                <span class="font-bold block">2. Validasi Honor Petugas Kebersihan (30 Hari)</span>
+                <span id="auditCleaningText" class="text-xs text-amber-900 leading-relaxed block mt-0.5"></span>
+              </div>
+            </div>
+
+            <div>
+              <label for="customAuditNoteInput" class="block text-xs font-bold text-slate-700 mb-1">3. Catatan Tambahan Panitia (ikut tercetak di RAB Resmi):</label>
+              <textarea
+                id="customAuditNoteInput"
+                rows="3"
+                onchange="updateMeta('customNote', this.value)"
+                class="w-full p-2.5 rounded-xl border border-slate-300 text-xs text-slate-700 focus:outline-none focus:ring-2 focus:ring-emerald-500"
+              ></textarea>
+            </div>
+          </div>
+        </div>
+      </div>
+    </div>
+
+    <!-- ========================================================= -->
+    <!-- TAB 2: RAB TAKJIL / IFTHAR                                -->
+    <!-- ========================================================= -->
+    <div id="tab2" class="tab-panel hidden space-y-6 no-print">
+      <!-- Tabel A: Kebutuhan Penyediaan Takjil -->
+      <div class="bg-white rounded-2xl shadow-xs border border-slate-200/80 overflow-hidden">
+        <div class="px-6 py-4 border-b border-slate-100 bg-slate-50/70 flex flex-col sm:flex-row sm:items-center justify-between gap-3">
+          <div>
+            <h2 class="text-base sm:text-lg font-bold text-slate-900">1.A. Kebutuhan Penyediaan Takjil Ramadhan 1448 H</h2>
+            <p class="text-xs text-slate-500">Prakiraan 1 Ramadhan 1448 H: Senin, 8 Februari 2027 (seluruh jadwal & jumlah hari bisa diubah)</p>
+          </div>
+          <button onclick="addTakjilRow()" class="inline-flex items-center gap-1.5 px-3.5 py-2 rounded-xl text-xs font-semibold bg-emerald-600 hover:bg-emerald-700 text-white transition cursor-pointer self-start sm:self-auto">
+            <i class="fa-solid fa-plus"></i> Tambah Minggu / Baris
+          </button>
+        </div>
+        <div class="p-6 overflow-x-auto">
+          <table class="w-full text-sm text-left">
+            <thead>
+              <tr class="border-b-2 border-slate-200 text-xs font-bold uppercase text-slate-500">
+                <th class="py-3 px-2 w-10">No</th>
+                <th class="py-3 px-2 min-w-[150px]">Uraian Kebutuhan</th>
+                <th class="py-3 px-2 w-20">Satuan</th>
+                <th class="py-3 px-2 w-20 text-right">Hari</th>
+                <th class="py-3 px-2 w-24 text-right">Box/Hari</th>
+                <th class="py-3 px-2 w-24 text-right">Total Box</th>
+                <th class="py-3 px-2 w-28 text-right">Biaya/Box</th>
+                <th class="py-3 px-2 w-36 text-right">Total Biaya</th>
+                <th class="py-3 px-2 w-24">Pelaksana</th>
+                <th class="py-3 px-2 min-w-[130px]">Jadwal (2027)</th>
+                <th class="py-3 px-2 w-10 text-center">Hapus</th>
+              </tr>
+            </thead>
+            <tbody id="takjilNeedTbody" class="divide-y divide-slate-100"></tbody>
+            <tfoot>
+              <tr class="bg-emerald-50 font-bold text-emerald-950 border-t-2 border-emerald-200">
+                <td colspan="3" class="py-3.5 px-3">Total Kebutuhan Penyediaan Takjil</td>
+                <td id="takjilNeedTotalDays" class="py-3.5 px-2 text-right">30 hr</td>
+                <td class="py-3.5 px-2 text-right text-xs text-slate-500 font-normal">Akumulasi:</td>
+                <td id="takjilNeedTotalBox" class="py-3.5 px-2 text-right text-emerald-800 whitespace-nowrap">0 box</td>
+                <td></td>
+                <td id="takjilNeedTotalCost" class="py-3.5 px-2 text-right text-base text-emerald-800 whitespace-nowrap">Rp 0</td>
+                <td colspan="3"></td>
+              </tr>
+            </tfoot>
+          </table>
+        </div>
+      </div>
+
+      <!-- Tabel B: Kesanggupan Majelis Taklim PCGP -->
+      <div class="bg-white rounded-2xl shadow-xs border border-slate-200/80 overflow-hidden">
+        <div class="px-6 py-4 border-b border-slate-100 bg-teal-50/60">
+          <h2 class="text-base sm:text-lg font-bold text-teal-950">1.B. Kesanggupan Pengadaan Takjil dari Majelis Taklim PCGP</h2>
+          <p class="text-xs text-teal-800/80">Edit kolom <strong>MT Box/Hari</strong> sesuai komitmen masing-masing RW</p>
+        </div>
+        <div class="p-6 overflow-x-auto">
+          <table class="w-full text-sm text-left">
+            <thead>
+              <tr class="border-b-2 border-slate-200 text-xs font-bold uppercase text-slate-500">
+                <th class="py-3 px-2 w-10">No</th>
+                <th class="py-3 px-2 min-w-[150px]">Uraian Kebutuhan</th>
+                <th class="py-3 px-2 w-20">Satuan</th>
+                <th class="py-3 px-2 w-20 text-right">Hari</th>
+                <th class="py-3 px-2 w-28 text-right">MT Box/Hari</th>
+                <th class="py-3 px-2 w-28 text-right">Total Box MT</th>
+                <th class="py-3 px-2 w-28 text-right">Biaya/Box</th>
+                <th class="py-3 px-2 w-36 text-right">Total Biaya</th>
+                <th class="py-3 px-2 w-24">Pelaksana</th>
+                <th class="py-3 px-2 min-w-[125px]">Jadwal</th>
+              </tr>
+            </thead>
+            <tbody id="takjilMtTbody" class="divide-y divide-slate-100"></tbody>
+            <tfoot>
+              <tr class="bg-teal-50 font-bold text-teal-950 border-t-2 border-teal-200">
+                <td colspan="5" class="py-3.5 px-3">Total Kesanggupan Majelis Taklim Sebulan</td>
+                <td id="takjilMtTotalBox" class="py-3.5 px-2 text-right text-teal-800 whitespace-nowrap">0 box</td>
+                <td></td>
+                <td id="takjilMtTotalCost" class="py-3.5 px-2 text-right text-base text-teal-800 whitespace-nowrap">Rp 0</td>
+                <td colspan="2"></td>
+              </tr>
+            </tfoot>
+          </table>
+        </div>
+      </div>
+
+      <!-- Tabel C: Kekurangan Pengadaan Takjil (Tanggungan Takmir) -->
+      <div class="bg-white rounded-2xl shadow-xs border border-slate-200/80 overflow-hidden">
+        <div class="px-6 py-4 border-b border-slate-100 bg-amber-50/60">
+          <h2 class="text-base sm:text-lg font-bold text-amber-950">1.C. Kekurangan Pengadaan Takjil (Sumber Dana Takmir & Open Donasi)</h2>
+          <p class="text-xs text-amber-800/90">Otomatis menghitung selisih Tabel A dikurangi Tabel B (bisa dialihkan ke mode Lumpsum per baris bila diperlukan)</p>
+        </div>
+        <div class="p-6 overflow-x-auto">
+          <table class="w-full text-sm text-left">
+            <thead>
+              <tr class="border-b-2 border-slate-200 text-xs font-bold uppercase text-slate-500">
+                <th class="py-3 px-2 w-10">No</th>
+                <th class="py-3 px-2 min-w-[150px]">Uraian Kebutuhan</th>
+                <th class="py-3 px-2 w-28">Mode / Satuan</th>
+                <th class="py-3 px-2 w-16 text-right">Hari</th>
+                <th class="py-3 px-2 w-28 text-right">Selisih Box/Hr</th>
+                <th class="py-3 px-2 w-32 text-right">Biaya/Box / Ls</th>
+                <th class="py-3 px-2 w-36 text-right">Total Kekurangan</th>
+                <th class="py-3 px-2 w-24">Pelaksana</th>
+                <th class="py-3 px-2 min-w-[125px]">Jadwal</th>
+              </tr>
+            </thead>
+            <tbody id="takjilDeficitTbody" class="divide-y divide-slate-100"></tbody>
+            <tfoot>
+              <tr class="bg-slate-100 font-bold text-slate-900 border-t-2 border-slate-300">
+                <td colspan="6" class="py-3 px-3">Total Kekurangan yang Menjadi Tanggungan Takmir</td>
+                <td id="takjilDeficitSubtotal" class="py-3 px-2 text-right text-base text-slate-900 whitespace-nowrap">Rp 0</td>
+                <td colspan="2"></td>
+              </tr>
+              <tr class="bg-blue-50/70 font-semibold text-blue-950">
+                <td colspan="6" class="py-3 px-3">
+                  <div class="flex flex-wrap items-center justify-between gap-2">
+                    <span>Subsidi Takmir yang Tersedia untuk Takjil</span>
+                    <div class="relative w-44">
+                      <span class="absolute left-3 top-1/2 -translate-y-1/2 text-xs font-bold text-slate-400">Rp</span>
+                      <input
+                        id="tab2SubsidiTakjilInput"
+                        type="number"
+                        step="500000"
+                        class="w-full pl-9 pr-3 py-1.5 text-right text-sm font-bold text-blue-900 bg-white border border-blue-300 rounded-lg focus:outline-none focus:ring-2 focus:ring-emerald-500"
+                        onchange="updateSubsidy('takjil', this.value)"
+                      />
+                    </div>
+                  </div>
+                </td>
+                <td id="takjilSubsidyDisplay" class="py-3 px-2 text-right text-blue-800 whitespace-nowrap">- Rp 0</td>
+                <td colspan="2"></td>
+              </tr>
+              <tr class="bg-amber-500 text-white font-extrabold">
+                <td colspan="6" class="py-3.5 px-3 rounded-bl-xl">Target Open Donasi Takjil</td>
+                <td id="takjilFinalOpenDonation" class="py-3.5 px-2 text-right text-base whitespace-nowrap">Rp 0</td>
+                <td colspan="2" class="rounded-br-xl"></td>
+              </tr>
+            </tfoot>
+          </table>
+        </div>
+      </div>
+    </div>
+
+    <!-- ========================================================= -->
+    <!-- TAB 3: RAB TPA & REMAIS                                   -->
+    <!-- ========================================================= -->
+    <div id="tab3" class="tab-panel hidden space-y-6 no-print">
+      <div class="bg-white rounded-2xl shadow-xs border border-slate-200/80 overflow-hidden">
+        <div class="px-6 py-4 border-b border-slate-100 bg-slate-50/70 flex flex-col sm:flex-row sm:items-center justify-between gap-3">
+          <div>
+            <h2 class="text-base sm:text-lg font-bold text-slate-900">2. RAB Pelaksanaan TPA dan Kegiatan Remais</h2>
+            <p class="text-xs text-slate-500">Otomatis menyinkronkan pos Operasional TPA & Remais di Tab 4 tanpa penghitungan ganda</p>
+          </div>
+          <button onclick="addTpaRow()" class="inline-flex items-center gap-1.5 px-3.5 py-2 rounded-xl text-xs font-semibold bg-emerald-600 hover:bg-emerald-700 text-white transition cursor-pointer self-start sm:self-auto">
+            <i class="fa-solid fa-plus"></i> Tambah Item TPA/Remais
+          </button>
+        </div>
+
+        <div class="p-6 overflow-x-auto">
+          <table class="w-full text-sm text-left">
+            <thead>
+              <tr class="border-b-2 border-slate-200 text-xs font-bold uppercase text-slate-500">
+                <th class="py-3 px-2 w-12">No</th>
+                <th class="py-3 px-2 min-w-[220px]">Kebutuhan</th>
+                <th class="py-3 px-2 w-28">Satuan</th>
+                <th class="py-3 px-2 w-28 text-right">Jumlah</th>
+                <th class="py-3 px-2 w-36 text-right">Biaya Satuan (Rp)</th>
+                <th class="py-3 px-2 w-40 text-right">Total Biaya</th>
+                <th class="py-3 px-2 w-14 text-center">Hapus</th>
+              </tr>
+            </thead>
+            <tbody id="tpaTbody" class="divide-y divide-slate-100"></tbody>
+            <tfoot>
+              <tr class="bg-emerald-900 text-white font-bold">
+                <td colspan="5" class="py-3.5 px-4 rounded-bl-xl">Total Kebutuhan TPA dan Remais (Tersinkronisasi ke Tab 4)</td>
+                <td id="tpaTableTotal" class="py-3.5 px-2 text-right text-base text-amber-300 whitespace-nowrap">Rp 0</td>
+                <td class="rounded-br-xl"></td>
+              </tr>
+            </tfoot>
+          </table>
+        </div>
+      </div>
+    </div>
+
+    <!-- ========================================================= -->
+    <!-- TAB 4: RAB KEGIATAN LAINNYA                               -->
+    <!-- ========================================================= -->
+    <div id="tab4" class="tab-panel hidden space-y-6 no-print">
+      <div class="bg-white rounded-2xl shadow-xs border border-slate-200/80 overflow-hidden">
+        <div class="px-6 py-4 border-b border-slate-100 bg-slate-50/70 flex flex-col sm:flex-row sm:items-center justify-between gap-3">
+          <div>
+            <h2 class="text-base sm:text-lg font-bold text-slate-900">3. RAB Kebutuhan Kegiatan Ramadhan Lainnya</h2>
+            <p class="text-xs text-slate-500">Konsumsi acara besar, kebersihan, honor imam/ustadz, keamanan, operasional TPA/Remais, dan rapat panitia</p>
+          </div>
+          <button onclick="addOtherRow()" class="inline-flex items-center gap-1.5 px-3.5 py-2 rounded-xl text-xs font-semibold bg-emerald-600 hover:bg-emerald-700 text-white transition cursor-pointer self-start sm:self-auto">
+            <i class="fa-solid fa-plus"></i> Tambah Pos Kegiatan
+          </button>
+        </div>
+
+        <div class="p-6 overflow-x-auto">
+          <table class="w-full text-sm text-left">
+            <thead>
+              <tr class="border-b-2 border-slate-200 text-xs font-bold uppercase text-slate-500">
+                <th class="py-3 px-2 w-10">No</th>
+                <th class="py-3 px-2 min-w-[220px]">Kebutuhan</th>
+                <th class="py-3 px-2 w-32">Tipe Hitung</th>
+                <th class="py-3 px-2 w-24">Satuan</th>
+                <th class="py-3 px-2 w-20 text-right">Jumlah</th>
+                <th class="py-3 px-2 w-32 text-right">Biaya (Rp)</th>
+                <th class="py-3 px-2 w-36 text-right">Total Biaya</th>
+                <th class="py-3 px-2 min-w-[150px]">Pelaksana</th>
+                <th class="py-3 px-2 w-24">Sumber</th>
+                <th class="py-3 px-2 w-12 text-center">Hapus</th>
+              </tr>
+            </thead>
+            <tbody id="otherTbody" class="divide-y divide-slate-100"></tbody>
+            <tfoot>
+              <tr class="bg-slate-100 font-bold text-slate-900 border-t-2 border-slate-300">
+                <td colspan="6" class="py-3 px-3">Total Kebutuhan pada Tabel Kegiatan Lainnya</td>
+                <td id="otherTableTotal" class="py-3 px-2 text-right text-base text-slate-900 whitespace-nowrap">Rp 0</td>
+                <td colspan="3"></td>
+              </tr>
+              <tr class="bg-blue-50/70 font-semibold text-blue-950">
+                <td colspan="6" class="py-3 px-3">
+                  <div class="flex flex-wrap items-center justify-between gap-2">
+                    <span>Subsidi Takmir yang Tersedia</span>
+                    <div class="relative w-44">
+                      <span class="absolute left-3 top-1/2 -translate-y-1/2 text-xs font-bold text-slate-400">Rp</span>
+                      <input
+                        id="tab4SubsidiOtherInput"
+                        type="number"
+                        step="500000"
+                        class="w-full pl-9 pr-3 py-1.5 text-right text-sm font-bold text-blue-900 bg-white border border-blue-300 rounded-lg focus:outline-none focus:ring-2 focus:ring-emerald-500"
+                        onchange="updateSubsidy('other', this.value)"
+                      />
+                    </div>
+                  </div>
+                </td>
+                <td id="otherSubsidyDisplay" class="py-3 px-2 text-right text-blue-800 whitespace-nowrap">- Rp 0</td>
+                <td colspan="3"></td>
+              </tr>
+              <tr class="bg-amber-500 text-white font-extrabold">
+                <td colspan="6" class="py-3.5 px-3 rounded-bl-xl">Target Open Donasi Kegiatan Lainnya</td>
+                <td id="otherFinalOpenDonation" class="py-3.5 px-2 text-right text-base whitespace-nowrap">Rp 0</td>
+                <td colspan="3" class="rounded-br-xl"></td>
+              </tr>
+            </tfoot>
+          </table>
+        </div>
+      </div>
+    </div>
+
+    <!-- ========================================================= -->
+    <!-- TAB 5: DONASI MASUK & REALISASI BELANJA (MENUJU LPJ)      -->
+    <!-- ========================================================= -->
+    <div id="tab5" class="tab-panel hidden space-y-6 no-print">
+      <!-- KPI Kas Berjalan LPJ -->
+      <div class="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-4 gap-3.5">
+        <div class="bg-emerald-950 text-white rounded-2xl p-4 shadow-sm border border-emerald-800">
+          <div class="text-[11px] font-bold uppercase tracking-wider text-emerald-300">Total Dana Masuk (Kas In)</div>
+          <div id="lpjTotalCashIn" class="text-xl font-extrabold text-amber-300 mt-1">Rp 0</div>
+          <div id="lpjCashInSub" class="text-[11px] text-emerald-200/90 mt-1">Open Donasi Rp 0 • Subsidi Cair Rp 0</div>
+        </div>
+        <div class="bg-white rounded-2xl p-4 shadow-xs border border-slate-200">
+          <div class="text-[11px] font-bold uppercase tracking-wider text-slate-500">Total Realisasi Belanja (Kas Out)</div>
+          <div id="lpjTotalCashOut" class="text-xl font-extrabold text-rose-700 mt-1">Rp 0</div>
+          <div id="lpjCashOutSub" class="text-[11px] text-slate-500 mt-1">Serapan 0% dari Pagu RAB Tunai</div>
+        </div>
+        <div class="bg-white rounded-2xl p-4 shadow-xs border border-slate-200">
+          <div class="text-[11px] font-bold uppercase tracking-wider text-slate-500">Saldo Kas Panitia Berjalan</div>
+          <div id="lpjCashBalance" class="text-xl font-extrabold text-emerald-700 mt-1">Rp 0</div>
+          <div class="text-[11px] text-slate-500 mt-1">Dana Masuk dikurangi Realisasi Belanja</div>
+        </div>
+        <div class="bg-white rounded-2xl p-4 shadow-xs border border-slate-200">
+          <div class="text-[11px] font-bold uppercase tracking-wider text-slate-500">Kekurangan Open Donasi Saat Ini</div>
+          <div id="lpjOpenDonationGap" class="text-xl font-extrabold text-amber-600 mt-1">Rp 0</div>
+          <div id="lpjOpenDonationPct" class="text-[11px] text-slate-500 mt-1">Tercapai 0% dari target</div>
+        </div>
+      </div>
+
+      <!-- Tabel Evaluasi: Pagu RAB vs Realisasi -->
+      <div class="bg-white rounded-2xl shadow-xs border border-slate-200/80 overflow-hidden">
+        <div class="px-6 py-4 border-b border-slate-100 bg-slate-50/70 flex flex-col sm:flex-row sm:items-center justify-between gap-2">
+          <div>
+            <h2 class="text-base sm:text-lg font-bold text-slate-900">Evaluasi Pagu RAB vs Realisasi Pengeluaran</h2>
+            <p class="text-xs text-slate-500">Memantau serapan dana tunai dikelola panitia (di luar swadaya box langsung Majelis Taklim)</p>
+          </div>
+          <button onclick="printOfficialDoc('lpj')" class="inline-flex items-center gap-1.5 px-3.5 py-2 rounded-xl text-xs font-bold bg-amber-400 hover:bg-amber-300 text-emerald-950 transition cursor-pointer self-start sm:self-auto">
+            <i class="fa-solid fa-file-pdf"></i> Pratinjau Cetak LPJ
+          </button>
+        </div>
+        <div class="p-6 overflow-x-auto">
+          <table class="w-full text-sm text-left">
+            <thead>
+              <tr class="border-b-2 border-slate-200 text-xs font-bold uppercase text-slate-500">
+                <th class="py-2.5 px-2">Pos Anggaran</th>
+                <th class="py-2.5 px-2 text-right">Pagu Dikelola Panitia</th>
+                <th class="py-2.5 px-2 text-right">Realisasi Belanja</th>
+                <th class="py-2.5 px-2 text-right">Sisa / Selisih</th>
+                <th class="py-2.5 px-2 text-right">Serapan</th>
+                <th class="py-2.5 px-2 text-center">Status</th>
+              </tr>
+            </thead>
+            <tbody id="lpjVarianceTbody" class="divide-y divide-slate-100"></tbody>
+            <tfoot id="lpjVarianceTfoot"></tfoot>
+          </table>
+        </div>
+      </div>
+
+      <!-- Grid 2 Kolom / Vertikal: Buku Pemasukan Donasi & Buku Realisasi Belanja -->
+      <div class="space-y-6">
+        <!-- Buku Pemasukan Donasi & Pencairan Subsidi -->
+        <div class="bg-white rounded-2xl shadow-xs border border-slate-200/80 overflow-hidden">
+          <div class="px-6 py-4 border-b border-slate-100 bg-emerald-50/70 flex flex-col sm:flex-row sm:items-center justify-between gap-3">
+            <div>
+              <h3 class="text-base font-bold text-emerald-950 flex items-center gap-2">
+                <i class="fa-solid fa-hand-holding-dollar text-emerald-600"></i>
+                <span>Buku Pemasukan Open Donasi & Subsidi Takmir</span>
+              </h3>
+              <p class="text-xs text-emerald-800/80">Catat setiap donasi tunai/transfer dari jamaah maupun pencairan subsidi kas Takmir</p>
+            </div>
+            <div class="flex flex-wrap items-center gap-2">
+              <select id="donationFilterCat" onchange="renderLpjTab()" class="px-2.5 py-1.5 rounded-xl border border-emerald-200 bg-white text-xs font-semibold text-slate-700">
+                <option value="ALL">Semua Kategori</option>
+                <option value="Open Donasi Takjil">Open Donasi Takjil</option>
+                <option value="Open Donasi Kegiatan Lainnya">Open Donasi Kegiatan Lainnya</option>
+                <option value="Open Donasi Umum">Open Donasi Umum</option>
+                <option value="Pencairan Subsidi Takmir">Pencairan Subsidi Takmir</option>
+              </select>
+              <button onclick="addDonationIn()" class="inline-flex items-center gap-1.5 px-3.5 py-2 rounded-xl text-xs font-semibold bg-emerald-600 hover:bg-emerald-700 text-white transition cursor-pointer">
+                <i class="fa-solid fa-plus"></i> Catat Pemasukan
+              </button>
+            </div>
+          </div>
+          <div class="p-6 overflow-x-auto">
+            <table class="w-full text-sm text-left">
+              <thead>
+                <tr class="border-b-2 border-slate-200 text-xs font-bold uppercase text-slate-500">
+                  <th class="py-2.5 px-2 w-8">No</th>
+                  <th class="py-2.5 px-2 w-36">Tanggal</th>
+                  <th class="py-2.5 px-2 min-w-[160px]">Nama Donatur / Sumber</th>
+                  <th class="py-2.5 px-2 w-48">Kategori</th>
+                  <th class="py-2.5 px-2 w-28">Metode</th>
+                  <th class="py-2.5 px-2 w-36 text-right">Nominal (Rp)</th>
+                  <th class="py-2.5 px-2 min-w-[140px]">Keterangan</th>
+                  <th class="py-2.5 px-2 w-10 text-center">Hapus</th>
+                </tr>
+              </thead>
+              <tbody id="donationsInTbody" class="divide-y divide-slate-100"></tbody>
+              <tfoot>
+                <tr class="bg-emerald-50 font-bold text-emerald-950 border-t-2 border-emerald-200">
+                  <td colspan="5" class="py-3 px-3">Total Pemasukan Tercatat (Sesuai Filter)</td>
+                  <td id="donationsInFilteredTotal" class="py-3 px-2 text-right text-base text-emerald-800 whitespace-nowrap">Rp 0</td>
+                  <td colspan="2"></td>
+                </tr>
+              </tfoot>
+            </table>
+          </div>
+        </div>
+
+        <!-- Buku Realisasi Pengeluaran / Belanja -->
+        <div class="bg-white rounded-2xl shadow-xs border border-slate-200/80 overflow-hidden">
+          <div class="px-6 py-4 border-b border-slate-100 bg-rose-50/60 flex flex-col sm:flex-row sm:items-center justify-between gap-3">
+            <div>
+              <h3 class="text-base font-bold text-rose-950 flex items-center gap-2">
+                <i class="fa-solid fa-receipt text-rose-600"></i>
+                <span>Buku Realisasi Belanja / Pengeluaran Panitia</span>
+              </h3>
+              <p class="text-xs text-rose-900/80">Catat realisasi pengeluaran beserta pelaksana dan nomor nota/kwitansi untuk dasar LPJ</p>
+            </div>
+            <div class="flex flex-wrap items-center gap-2">
+              <select id="expenseFilterGroup" onchange="renderLpjTab()" class="px-2.5 py-1.5 rounded-xl border border-rose-200 bg-white text-xs font-semibold text-slate-700">
+                <option value="ALL">Semua Pos RAB</option>
+                <option value="Takjil / Ifthar">Takjil / Ifthar</option>
+                <option value="TPA & Remais">TPA & Remais</option>
+                <option value="Kegiatan Ramadhan Lainnya">Kegiatan Ramadhan Lainnya</option>
+              </select>
+              <button onclick="addExpenseOut()" class="inline-flex items-center gap-1.5 px-3.5 py-2 rounded-xl text-xs font-semibold bg-rose-600 hover:bg-rose-700 text-white transition cursor-pointer">
+                <i class="fa-solid fa-plus"></i> Catat Pengeluaran
+              </button>
+            </div>
+          </div>
+          <div class="p-6 overflow-x-auto">
+            <table class="w-full text-sm text-left">
+              <thead>
+                <tr class="border-b-2 border-slate-200 text-xs font-bold uppercase text-slate-500">
+                  <th class="py-2.5 px-2 w-8">No</th>
+                  <th class="py-2.5 px-2 w-36">Tanggal</th>
+                  <th class="py-2.5 px-2 w-48">Pos RAB</th>
+                  <th class="py-2.5 px-2 min-w-[200px]">Uraian Pengeluaran</th>
+                  <th class="py-2.5 px-2 w-36">Pelaksana</th>
+                  <th class="py-2.5 px-2 w-28">No. Nota</th>
+                  <th class="py-2.5 px-2 w-36 text-right">Realisasi (Rp)</th>
+                  <th class="py-2.5 px-2 w-10 text-center">Hapus</th>
+                </tr>
+              </thead>
+              <tbody id="expensesOutTbody" class="divide-y divide-slate-100"></tbody>
+              <tfoot>
+                <tr class="bg-rose-50 font-bold text-rose-950 border-t-2 border-rose-200">
+                  <td colspan="6" class="py-3 px-3">Total Pengeluaran Tercatat (Sesuai Filter)</td>
+                  <td id="expensesOutFilteredTotal" class="py-3 px-2 text-right text-base text-rose-800 whitespace-nowrap">Rp 0</td>
+                  <td></td>
+                </tr>
+              </tfoot>
+            </table>
+          </div>
+        </div>
+      </div>
+    </div>
+
+    <!-- ========================================================= -->
+    <!-- TAB 6: FILTER PER PELAKSANA                               -->
+    <!-- ========================================================= -->
+    <div id="tab6" class="tab-panel hidden space-y-6 no-print">
+      <div class="bg-white rounded-2xl shadow-xs border border-slate-200/80 overflow-hidden">
+        <div class="px-6 py-5 border-b border-slate-100 bg-slate-50/70 flex flex-col md:flex-row md:items-center justify-between gap-4">
+          <div>
+            <h2 class="text-base sm:text-lg font-bold text-slate-900">Filter Pagu & Tanggung Jawab per Pelaksana / Seksi</h2>
+            <p class="text-xs text-slate-500 mt-0.5">Pantau alokasi dana RAB dan jadwal pelaksanaan masing-masing RW / penanggung jawab</p>
+          </div>
+          <div class="flex flex-wrap items-center gap-2.5">
+            <label for="executorSelect" class="text-xs font-bold uppercase text-slate-600">Pilih Pelaksana:</label>
+            <select
+              id="executorSelect"
+              onchange="renderExecutorFilter()"
+              class="px-3.5 py-2 rounded-xl text-sm font-semibold bg-white border border-slate-300 text-slate-800 focus:outline-none focus:ring-2 focus:ring-emerald-500 min-w-[220px]"
+            ></select>
+          </div>
+        </div>
+
+        <div id="executorPills" class="px-6 py-3 bg-white border-b border-slate-100 flex flex-wrap gap-1.5"></div>
+
+        <div class="px-6 py-4 bg-emerald-50/70 border-b border-emerald-100 flex flex-col sm:flex-row sm:items-center justify-between gap-2">
+          <div class="flex items-center gap-2.5">
+            <div class="w-9 h-9 rounded-xl bg-emerald-600 text-white flex items-center justify-center font-bold">
+              <i class="fa-solid fa-user-check"></i>
+            </div>
+            <div>
+              <div class="text-xs text-emerald-700 font-medium">Penanggung Jawab Terpilih</div>
+              <div id="selectedExecutorTitle" class="text-base font-extrabold text-emerald-950">Semua Pelaksana</div>
+            </div>
+          </div>
+          <div class="text-left sm:text-right">
+            <div class="text-xs text-emerald-700 font-medium">Subtotal Pagu Anggaran Dikelola</div>
+            <div id="selectedExecutorSubtotal" class="text-xl font-extrabold text-emerald-800">Rp 0</div>
+          </div>
+        </div>
+
+        <div class="p-6 overflow-x-auto">
+          <table class="w-full text-sm text-left">
+            <thead>
+              <tr class="border-b-2 border-slate-200 text-xs font-bold uppercase text-slate-500">
+                <th class="py-3 px-2 w-10">No</th>
+                <th class="py-3 px-2">Kategori RAB</th>
+                <th class="py-3 px-2">Uraian Kegiatan / Kebutuhan</th>
+                <th class="py-3 px-2">Rincian Volume</th>
+                <th class="py-3 px-2">Pelaksana</th>
+                <th class="py-3 px-2">Jadwal / Sumber</th>
+                <th class="py-3 px-2 text-right">Total Biaya</th>
+              </tr>
+            </thead>
+            <tbody id="executorTbody" class="divide-y divide-slate-100"></tbody>
+          </table>
+        </div>
+      </div>
+    </div>
+
+    <!-- ========================================================= -->
+    <!-- TAB 7: PRATINJAU DOKUMEN RESMI (RAB & LPJ)                -->
+    <!-- ========================================================= -->
+    <div id="tab7" class="tab-panel hidden space-y-4">
+      <div class="bg-emerald-900 text-white px-5 py-3.5 rounded-2xl flex flex-col md:flex-row md:items-center justify-between gap-3 no-print shadow-sm">
+        <div class="flex flex-wrap items-center gap-2">
+          <span class="text-xs font-semibold text-emerald-200 mr-1">Mode Cetak A4:</span>
+          <button id="printModeRabBtn" onclick="setPrintMode('rab')" class="px-3.5 py-1.5 rounded-xl text-xs font-bold bg-amber-400 text-emerald-950 transition cursor-pointer">
+            Dokumen RAB Resmi
+          </button>
+          <button id="printModeLpjBtn" onclick="setPrintMode('lpj')" class="px-3.5 py-1.5 rounded-xl text-xs font-bold bg-emerald-800 text-emerald-100 hover:bg-emerald-700 transition cursor-pointer">
+            Dokumen LPJ / Realisasi
+          </button>
+        </div>
+        <button onclick="window.print()" class="px-4 py-2 rounded-xl bg-amber-400 hover:bg-amber-300 text-emerald-950 font-bold text-xs sm:text-sm transition cursor-pointer shrink-0">
+          <i class="fa-solid fa-file-pdf mr-1.5"></i> Cetak / Simpan PDF Sekarang
+        </button>
+      </div>
+
+      <!-- Printable Paper Sheet -->
+      <div id="printDocumentArea" class="bg-white rounded-2xl shadow-md border border-slate-200 p-6 sm:p-10 max-w-4xl mx-auto text-slate-900">
+        <!-- Kop Surat Resmi -->
+        <div class="text-center border-b-4 border-double border-slate-800 pb-4 mb-6">
+          <div class="text-xs font-bold uppercase tracking-widest text-emerald-800">Takmir Masjid Al-Marhamah</div>
+          <h1 id="printDocTitle" class="text-lg sm:text-xl font-extrabold uppercase mt-1 tracking-tight"></h1>
+          <div id="printDocOrganizer" class="text-sm font-semibold text-slate-700 mt-0.5"></div>
+          <div id="printDocDateLine" class="text-[11px] text-slate-500 mt-1"></div>
+        </div>
+
+        <!-- Konten Dokumen Dinamis -->
+        <div id="printContentContainer" class="space-y-6 text-xs sm:text-[13px]"></div>
+
+        <!-- Blok Tanda Tangan (Bug diperbaiki + Jabatan Dinamis + Bendahara) -->
+        <div class="mt-10 pt-4 grid grid-cols-3 gap-6 text-center text-xs sm:text-sm break-inside-avoid">
+          <div>
+            <p class="text-slate-600">Mengetahui,</p>
+            <input
+              id="signRoleTakmirInput"
+              type="text"
+              class="text-center font-bold text-slate-900 bg-transparent w-full focus:outline-none focus:bg-slate-50 rounded"
+              onchange="updateMeta('signRoleTakmir', this.value)"
+            />
+            <div class="h-20"></div>
+            <input
+              id="signKetuaTakmirInput"
+              type="text"
+              placeholder="( ................................ )"
+              class="text-center font-bold text-slate-900 border-b border-slate-400 focus:border-emerald-600 focus:outline-none bg-transparent w-48 max-w-full mx-auto block"
+              onchange="updateMeta('signKetuaTakmir', this.value)"
+            />
+          </div>
+          <div>
+            <p class="text-slate-600">Ketua Pelaksana,</p>
+            <input
+              id="signRolePanitiaInput"
+              type="text"
+              class="text-center font-bold text-slate-900 bg-transparent w-full focus:outline-none focus:bg-slate-50 rounded"
+              onchange="updateMeta('signRolePanitia', this.value)"
+            />
+            <div class="h-20"></div>
+            <input
+              id="signKetuaPanitiaInput"
+              type="text"
+              placeholder="( ................................ )"
+              class="text-center font-bold text-slate-900 border-b border-slate-400 focus:border-emerald-600 focus:outline-none bg-transparent w-48 max-w-full mx-auto block"
+              onchange="updateMeta('signKetuaPanitia', this.value)"
+            />
+          </div>
+          <div>
+            <p class="text-slate-600">Disusun oleh,</p>
+            <input
+              id="signRoleBendaharaInput"
+              type="text"
+              class="text-center font-bold text-slate-900 bg-transparent w-full focus:outline-none focus:bg-slate-50 rounded"
+              onchange="updateMeta('signRoleBendahara', this.value)"
+            />
+            <div class="h-20"></div>
+            <input
+              id="signBendaharaInput"
+              type="text"
+              placeholder="( ................................ )"
+              class="text-center font-bold text-slate-900 border-b border-slate-400 focus:border-emerald-600 focus:outline-none bg-transparent w-48 max-w-full mx-auto block"
+              onchange="updateMeta('signBendahara', this.value)"
+            />
+          </div>
+        </div>
+      </div>
+    </div>
+
+  </main>
+
+  <!-- FOOTER -->
+  <footer class="bg-white border-t border-slate-200 py-4 px-4 text-center text-xs text-slate-500 no-print">
+    <div class="max-w-7xl mx-auto flex flex-col sm:flex-row items-center justify-between gap-2">
+      <span>Sistem RAB, Pendanaan & LPJ Ramadhan 1448 H / 2027 M • Masjid Al-Marhamah PCGP</span>
+      <span class="inline-flex items-center gap-2">
+        <button onclick="openReadmeModal()" class="text-emerald-700 hover:underline font-semibold cursor-pointer">Panduan & Lisensi MIT</button>
+        <span>•</span>
+        <span class="font-mono text-slate-600">developer : fatur62</span>
+      </span>
+    </div>
+  </footer>
+
+  <!-- JAVASCRIPT LOGIC -->
+  <script>
+    const STORAGE_KEY = 'rab_lpj_masjid_al_marhamah_1448h_v3';
+    const CLOUD_CFG_KEY = 'rab_lpj_cloud_cfg_1448h_v1';
+
+    // Default Template Data: Ramadhan 1448 H / 2027 M (Prakiraan 1 Ramadhan = Senin, 8 Feb 2027)
+    const DEFAULT_DATA = {
+      meta: {
+        title: 'Rencana Anggaran Biaya (RAB) Kegiatan Bulan Suci Ramadhan 1448 H / 2027 M',
+        organizer: 'Panitia Ramadhan Masjid Al-Marhamah — Perumahan Candi Gebang Permai',
+        signRoleTakmir: 'Ketua Takmir Masjid Al-Marhamah',
+        signKetuaTakmir: '',
+        signRolePanitia: 'Panitia Ramadhan 1448 H / 2027 M',
+        signKetuaPanitia: '',
+        signRoleBendahara: 'Bendahara Panitia Ramadhan',
+        signBendahara: '',
+        goodsDonationClosed: true,
+        customNote: 'Jadwal 1 Ramadhan 1448 H (8 Februari 2027) mengacu prakiraan kalender Hijriah dan dapat disesuaikan setelah Sidang Isbat resmi. Donasi barang (kurma & air mineral) sudah ditutup karena tercukupi; penggalangan dana berjalan khusus berupa donasi uang tunai/transfer.'
+      },
+      subsidies: {
+        takjil: 20000000,
+        other: 10000000
+      },
+      takjil: [
+        {
+          id: 'tkj-1',
+          name: 'Takjil Minggu I',
+          unit: 'Box',
+          days: 6,
+          needBoxes: 350,
+          mtBoxes: 150,
+          costPerBox: 15000,
+          executor: 'RW 61',
+          schedule: '8–13 Februari 2027',
+          deficitLumpsum: false,
+          deficitLumpsumAmount: 0
+        },
+        {
+          id: 'tkj-2',
+          name: 'Takjil Minggu II',
+          unit: 'Box',
+          days: 7,
+          needBoxes: 400,
+          mtBoxes: 250,
+          costPerBox: 15000,
+          executor: 'RW 62',
+          schedule: '14–20 Februari 2027',
+          deficitLumpsum: false,
+          deficitLumpsumAmount: 0
+        },
+        {
+          id: 'tkj-3',
+          name: 'Takjil Minggu III',
+          unit: 'Box',
+          days: 7,
+          needBoxes: 400,
+          mtBoxes: 250,
+          costPerBox: 15000,
+          executor: 'RW 63',
+          schedule: '21–27 Februari 2027',
+          deficitLumpsum: false,
+          deficitLumpsumAmount: 0
+        },
+        {
+          id: 'tkj-4',
+          name: 'Takjil Minggu IV',
+          unit: 'Box',
+          days: 7,
+          needBoxes: 300,
+          mtBoxes: 250,
+          costPerBox: 15000,
+          executor: 'RW 66',
+          schedule: '28 Feb – 6 Mar 2027',
+          deficitLumpsum: false,
+          deficitLumpsumAmount: 0
+        },
+        {
+          id: 'tkj-5',
+          name: 'Takjil Minggu V',
+          unit: 'Box',
+          days: 3,
+          needBoxes: 150,
+          mtBoxes: 150,
+          costPerBox: 15000,
+          executor: 'RW 60',
+          schedule: '7–9 Maret 2027',
+          deficitLumpsum: true,
+          deficitLumpsumAmount: 4000000
+        }
+      ],
+      tpaRemais: [
+        { id: 'tpa-1', name: 'Konsumsi dekorasi', unit: 'Paket', qty: 3, unitCost: 100000 },
+        { id: 'tpa-2', name: 'Konsumsi rapat evaluasi mingguan', unit: 'Paket', qty: 4, unitCost: 50000 },
+        { id: 'tpa-3', name: "Konsumsi i'tikaf", unit: 'Paket', qty: 30, unitCost: 10000 },
+        { id: 'tpa-4', name: 'Snack pembukaan dan penutupan TPA', unit: 'Paket', qty: 200, unitCost: 5000 },
+        { id: 'tpa-5', name: 'Modul', unit: 'Pcs', qty: 100, unitCost: 10000 },
+        { id: 'tpa-6', name: 'Korsa', unit: 'Pcs', qty: 20, unitCost: 100000 },
+        { id: 'tpa-7', name: 'ID Card', unit: 'Pcs', qty: 30, unitCost: 7000 },
+        { id: 'tpa-8', name: 'Banner kegiatan Ramadhan', unit: 'Pcs', qty: 1, unitCost: 250000 },
+        { id: 'tpa-9', name: 'Banner jadwal penceramah', unit: 'Pcs', qty: 1, unitCost: 250000 },
+        { id: 'tpa-10', name: 'Dekorasi Islamic Center', unit: 'Paket', qty: 1, unitCost: 500000 }
+      ],
+      otherActivities: [
+        { id: 'oth-1', name: "Konsumsi Peringatan Nuzulul Qur'an", calcType: 'multiply', unit: 'Box', qty: 175, cost: 10000, executor: 'RW 66', source: 'Takmir' },
+        { id: 'oth-2', name: "Konsumsi Khataman Al-Qur'an", calcType: 'multiply', unit: 'Box', qty: 100, cost: 15000, executor: 'RW 63', source: 'Takmir' },
+        { id: 'oth-3', name: 'Konsumsi takbiran', calcType: 'lumpsum', unit: 'Ls', qty: 1, cost: 1000000, executor: 'RW 62', source: 'Takmir' },
+        { id: 'oth-4', name: 'Honor petugas kebersihan (30 hari)', calcType: 'lumpsum', unit: 'Hari', qty: 30, cost: 1000000, executor: 'Seksi Kebersihan', source: 'Takmir', isAuditFlagged: true },
+        { id: 'oth-5', name: 'Honor petugas kebersihan (bulanan)', calcType: 'multiply', unit: 'Bulan', qty: 1, cost: 600000, executor: 'Seksi Kebersihan', source: 'Takmir' },
+        { id: 'oth-6', name: 'Pengadaan plastik sampah', calcType: 'lumpsum', unit: 'Ls', qty: 1, cost: 1000000, executor: 'Seksi Kebersihan', source: 'Takmir' },
+        { id: 'oth-7', name: 'Honor imam tarawih dari luar', calcType: 'multiply', unit: 'Org', qty: 12, cost: 150000, executor: 'Seksi Ibadah', source: 'Takmir' },
+        { id: 'oth-8', name: 'Honor imam tarawih marbot masjid', calcType: 'multiply', unit: 'Org', qty: 3, cost: 75000, executor: 'Seksi Ibadah', source: 'Takmir' },
+        { id: 'oth-9', name: 'Honor ustadz kultum tarawih dari luar', calcType: 'multiply', unit: 'Org', qty: 18, cost: 200000, executor: 'Seksi Ibadah', source: 'Takmir' },
+        { id: 'oth-10', name: 'Honor kultum tarawih dari marbot masjid', calcType: 'multiply', unit: 'Org', qty: 1, cost: 100000, executor: 'Seksi Ibadah', source: 'Takmir' },
+        { id: 'oth-11', name: 'Honor ustadz kultum subuh dari luar', calcType: 'multiply', unit: 'Org', qty: 15, cost: 200000, executor: 'Seksi Ibadah', source: 'Takmir' },
+        { id: 'oth-12', name: "Honor ustadz Peringatan Nuzulul Qur'an", calcType: 'multiply', unit: 'Org', qty: 1, cost: 500000, executor: 'Seksi Ibadah', source: 'Takmir' },
+        { id: 'oth-13', name: "Honor qari Nuzulul Qur'an", calcType: 'multiply', unit: 'Org', qty: 1, cost: 150000, executor: 'Seksi Ibadah', source: 'Takmir' },
+        { id: 'oth-14', name: 'Honor ustadz kajian menjelang berbuka', calcType: 'multiply', unit: 'Org/kali', qty: 12, cost: 200000, executor: 'Seksi Kajian & Keamanan', source: 'Takmir' },
+        { id: 'oth-15', name: 'Honor petugas Linmas/keamanan', calcType: 'multiply', unit: 'Org/hr', qty: 20, cost: 100000, executor: 'Seksi Kajian & Keamanan', source: 'Takmir' },
+        { id: 'oth-16', name: 'Operasional TPA dan Remais', calcType: 'linked_tpa', unit: 'Ls', qty: 1, cost: 6010000, executor: 'Remais', source: 'Takmir' },
+        { id: 'oth-17', name: 'Konsumsi rapat panitia', calcType: 'multiply', unit: 'Kali', qty: 3, cost: 500000, executor: 'Kesekretariatan', source: 'Takmir' }
+      ],
+      goodsDonations: [
+        { id: 'gd-1', name: 'Kurma', qty: 26, receivedQty: 26, unit: 'Dus', note: '@10 kg/dus (Tercukupi)' },
+        { id: 'gd-2', name: 'Air mineral kemasan 330 ml', qty: 450, receivedQty: 450, unit: 'Dus', note: 'Gelas/botol 330 ml (Tercukupi)' }
+      ],
+      donationsIn: [],
+      expensesOut: []
+    };
+
+    let appState = loadState();
+    let cloudCfg = loadCloudConfig();
+    let activeTab = 'tab1';
+    let printMode = 'rab';
+    let waMode = 'rab';
+
+    function todayISO() {
+      const d = new Date();
+      const m = String(d.getMonth() + 1).padStart(2, '0');
+      const day = String(d.getDate()).padStart(2, '0');
+      return `${d.getFullYear()}-${m}-${day}`;
+    }
+
+    function ensureStateShape(state) {
+      const base = JSON.parse(JSON.stringify(DEFAULT_DATA));
+      if (!state || typeof state !== 'object') return base;
+      state.meta = Object.assign({}, base.meta, state.meta || {});
+      state.subsidies = Object.assign({}, base.subsidies, state.subsidies || {});
+      if (!Array.isArray(state.takjil)) state.takjil = base.takjil;
+      if (!Array.isArray(state.tpaRemais)) state.tpaRemais = base.tpaRemais;
+      if (!Array.isArray(state.otherActivities)) state.otherActivities = base.otherActivities;
+      if (!Array.isArray(state.goodsDonations)) state.goodsDonations = base.goodsDonations;
+      state.goodsDonations.forEach(g => {
+        if (typeof g.receivedQty === 'undefined') g.receivedQty = 0;
+      });
+      if (!Array.isArray(state.donationsIn)) state.donationsIn = [];
+      if (!Array.isArray(state.expensesOut)) state.expensesOut = [];
+      return state;
+    }
+
+    function loadState() {
+      try {
+        const raw = localStorage.getItem(STORAGE_KEY);
+        if (raw) return ensureStateShape(JSON.parse(raw));
+      } catch (e) {
+        console.error('Gagal memuat state:', e);
+      }
+      return JSON.parse(JSON.stringify(DEFAULT_DATA));
+    }
+
+    function saveState() {
+      try {
+        localStorage.setItem(STORAGE_KEY, JSON.stringify(appState));
+        const indicator = document.getElementById('saveIndicator');
+        if (indicator) {
+          indicator.innerHTML = '<i class="fa-solid fa-check-double text-amber-300"></i> Tersimpan';
+          setTimeout(() => {
+            indicator.innerHTML = cloudCfg.url
+              ? '<i class="fa-solid fa-cloud text-emerald-300"></i> Lokal aktif • Siap Push Cloud'
+              : '<i class="fa-solid fa-cloud-check"></i> Tersimpan lokal';
+          }, 1500);
+        }
+      } catch (e) {
+        console.error('Gagal menyimpan state:', e);
+      }
+    }
+
+    function loadCloudConfig() {
+      try {
+        const raw = localStorage.getItem(CLOUD_CFG_KEY);
+        if (raw) return JSON.parse(raw);
+      } catch (e) {}
+      return { url: '', pin: '1448', editor: 'Bendahara Panitia', lastSync: '' };
+    }
+
+    function persistCloudConfig() {
+      try {
+        localStorage.setItem(CLOUD_CFG_KEY, JSON.stringify(cloudCfg));
+      } catch (e) {}
+      updateCloudIndicatorUI();
+    }
+
+    function updateCloudIndicatorUI() {
+      const label = document.getElementById('cloudBtnLabel');
+      const statusText = document.getElementById('cloudStatusText');
+      if (cloudCfg.url) {
+        if (label) label.textContent = 'Cloud Terhubung';
+        if (statusText) {
+          statusText.innerHTML = `<strong>Google Sheets Terkonfigurasi.</strong>${cloudCfg.lastSync ? '<br/>Sinkron terakhir: ' + escapeHtml(cloudCfg.lastSync) : ' Klik Pull untuk mengambil data terbaru atau Push untuk mengunggah perubahan.'}`;
+        }
+      } else {
+        if (label) label.textContent = 'Sync Cloud / JSON';
+        if (statusText) {
+          statusText.textContent = 'Mode lokal aktif (tersimpan di perangkat ini). Masukkan URL Web App Google Apps Script untuk kolaborasi tim.';
+        }
+      }
+    }
+
+    // Formatters
+    function formatRp(num) {
+      const val = Math.round(Number(num) || 0);
+      const isNegative = val < 0;
+      const formatted = Math.abs(val).toString().replace(/\B(?=(\d{3})+(?!\d))/g, '.');
+      return (isNegative ? '-Rp ' : 'Rp ') + formatted;
+    }
+
+    function formatNumber(num) {
+      return Math.round(Number(num) || 0).toString().replace(/\B(?=(\d{3})+(?!\d))/g, '.');
+    }
+
+    function normalizeExecutor(str) {
+      if (!str) return 'Tanpa Pelaksana';
+      const trimmed = str.trim();
+      const rwMatch = trimmed.match(/^RW\s*(\d+)$/i);
+      if (rwMatch) return `RW ${rwMatch[1]}`;
+      return trimmed;
+    }
+
+    // Core Calculations (RAB + LPJ)
+    function calculateTotals() {
+      // 1. Takjil
+      let takjilNeedTotal = 0;
+      let takjilTotalDays = 0;
+      let takjilNeedTotalBoxes = 0;
+      let takjilMtTotal = 0;
+      let takjilMtTotalBoxes = 0;
+      let takjilDeficitTotal = 0;
+      let takjilLumpsumAdjustment = 0;
+
+      appState.takjil.forEach(row => {
+        const days = Number(row.days) || 0;
+        const needBoxes = Number(row.needBoxes) || 0;
+        const mtBoxes = Number(row.mtBoxes) || 0;
+        const costPerBox = Number(row.costPerBox) || 0;
+
+        const rowTotalBoxes = days * needBoxes;
+        const rowMtTotalBoxes = days * mtBoxes;
+        const needRowTotal = rowTotalBoxes * costPerBox;
+        const mtRowTotal = rowMtTotalBoxes * costPerBox;
+        const diffBoxes = Math.max(0, needBoxes - mtBoxes);
+        const standardDeficit = days * diffBoxes * costPerBox;
+        const actualDeficit = row.deficitLumpsum ? (Number(row.deficitLumpsumAmount) || 0) : standardDeficit;
+
+        takjilTotalDays += days;
+        takjilNeedTotalBoxes += rowTotalBoxes;
+        takjilMtTotalBoxes += rowMtTotalBoxes;
+        takjilNeedTotal += needRowTotal;
+        takjilMtTotal += mtRowTotal;
+        takjilDeficitTotal += actualDeficit;
+        takjilLumpsumAdjustment += (actualDeficit - standardDeficit);
+      });
+
+      const subsidiTakjil = Number(appState.subsidies.takjil) || 0;
+      const openDonationTakjil = Math.max(0, takjilDeficitTotal - subsidiTakjil);
+
+      // 2. TPA & Remais
+      let tpaTotal = 0;
+      appState.tpaRemais.forEach(item => {
+        tpaTotal += (Number(item.qty) || 0) * (Number(item.unitCost) || 0);
+      });
+
+      // 3. Other Activities
+      let otherTotal = 0;
+      let otherNonTpaTotal = 0;
+      let hasLinkedTpa = false;
+      appState.otherActivities.forEach(item => {
+        if (item.calcType === 'linked_tpa') {
+          hasLinkedTpa = true;
+          otherTotal += tpaTotal;
+        } else if (item.calcType === 'lumpsum') {
+          const v = Number(item.cost) || 0;
+          otherTotal += v;
+          otherNonTpaTotal += v;
+        } else {
+          const v = (Number(item.qty) || 0) * (Number(item.cost) || 0);
+          otherTotal += v;
+          otherNonTpaTotal += v;
+        }
+      });
+
+      const subsidiOther = Number(appState.subsidies.other) || 0;
+      const openDonationOther = Math.max(0, otherTotal - subsidiOther);
+
+      // 4. Recap & Anti-Double Counting
+      const grossTotal = takjilNeedTotal + tpaTotal + otherTotal;
+      const doubleCountDeduction = hasLinkedTpa ? tpaTotal : 0;
+      const netTotal = grossTotal - doubleCountDeduction;
+
+      const totalTakmirSubsidy = subsidiTakjil + subsidiOther;
+      const totalOpenDonation = openDonationTakjil + openDonationOther;
+
+      // Pagu Tunai yang dikelola Panitia (Kekurangan Takjil + Kegiatan Lainnya inkl. TPA)
+      const committeeCashBudget = takjilDeficitTotal + otherTotal;
+
+      const totalFundingTarget = takjilMtTotal + totalTakmirSubsidy + totalOpenDonation;
+      const coveredAmount = takjilMtTotal + totalTakmirSubsidy;
+      const planCoveredPercent = totalFundingTarget > 0 ? Math.min(100, (coveredAmount / totalFundingTarget) * 100) : 100;
+
+      // 5. Realisasi Donasi Masuk & Pengeluaran (LPJ)
+      let totalCashIn = 0;
+      let openDonationReceived = 0;
+      let subsidyDisbursed = 0;
+      appState.donationsIn.forEach(d => {
+        const amt = Number(d.amount) || 0;
+        totalCashIn += amt;
+        if (d.category === 'Pencairan Subsidi Takmir') {
+          subsidyDisbursed += amt;
+        } else {
+          openDonationReceived += amt;
+        }
+      });
+
+      let totalCashOut = 0;
+      let expByGroup = {
+        'Takjil / Ifthar': 0,
+        'TPA & Remais': 0,
+        'Kegiatan Ramadhan Lainnya': 0
+      };
+      appState.expensesOut.forEach(x => {
+        const amt = Number(x.amount) || 0;
+        totalCashOut += amt;
+        if (expByGroup.hasOwnProperty(x.budgetGroup)) {
+          expByGroup[x.budgetGroup] += amt;
+        } else {
+          expByGroup['Kegiatan Ramadhan Lainnya'] += amt;
+        }
+      });
+
+      const cashBalance = totalCashIn - totalCashOut;
+      const remainingBudget = committeeCashBudget - totalCashOut;
+      const openDonationGap = Math.max(0, totalOpenDonation - openDonationReceived);
+      const openDonationPct = totalOpenDonation > 0 ? Math.min(100, (openDonationReceived / totalOpenDonation) * 100) : 100;
+      const realizationPct = committeeCashBudget > 0 ? (totalCashOut / committeeCashBudget) * 100 : 0;
+
+      return {
+        takjilTotalDays,
+        takjilNeedTotalBoxes,
+        takjilNeedTotal,
+        takjilMtTotalBoxes,
+        takjilMtTotal,
+        takjilDeficitTotal,
+        takjilLumpsumAdjustment,
+        subsidiTakjil,
+        openDonationTakjil,
+        tpaTotal,
+        otherTotal,
+        otherNonTpaTotal,
+        subsidiOther,
+        openDonationOther,
+        grossTotal,
+        doubleCountDeduction,
+        hasLinkedTpa,
+        netTotal,
+        totalTakmirSubsidy,
+        totalOpenDonation,
+        committeeCashBudget,
+        planCoveredPercent,
+        totalCashIn,
+        openDonationReceived,
+        subsidyDisbursed,
+        totalCashOut,
+        expByGroup,
+        cashBalance,
+        remainingBudget,
+        openDonationGap,
+        openDonationPct,
+        realizationPct
+      };
+    }
+
+    // Master Render
+    function renderAll() {
+      const totals = calculateTotals();
+
+      // Header & Metadata inputs
+      document.getElementById('headerTitleInput').value = appState.meta.title;
+      document.getElementById('headerOrganizerInput').value = appState.meta.organizer;
+      document.getElementById('customAuditNoteInput').value = appState.meta.customNote || '';
+      document.getElementById('signRoleTakmirInput').value = appState.meta.signRoleTakmir || '';
+      document.getElementById('signKetuaTakmirInput').value = appState.meta.signKetuaTakmir || '';
+      document.getElementById('signRolePanitiaInput').value = appState.meta.signRolePanitia || '';
+      document.getElementById('signKetuaPanitiaInput').value = appState.meta.signKetuaPanitia || '';
+      document.getElementById('signRoleBendaharaInput').value = appState.meta.signRoleBendahara || '';
+      document.getElementById('signBendaharaInput').value = appState.meta.signBendahara || '';
+
+      // Top KPI Cards
+      document.getElementById('kpiNetRAB').textContent = formatRp(totals.netTotal);
+      document.getElementById('kpiRealizedPctBadge').textContent = `Serapan Kas: ${totals.realizationPct.toFixed(1).replace('.', ',')}%`;
+      document.getElementById('kpiMTCommitment').textContent = formatRp(totals.takjilMtTotal);
+      document.getElementById('kpiMTBoxInfo').textContent = `Swadaya ${formatNumber(totals.takjilMtTotalBoxes)} box selama ${totals.takjilTotalDays} hari`;
+      document.getElementById('kpiTakmirSubsidy').textContent = formatRp(totals.totalTakmirSubsidy);
+      document.getElementById('kpiTakmirBreakdown').textContent = `Takjil ${formatRp(totals.subsidiTakjil)} + Lainnya ${formatRp(totals.subsidiOther)}`;
+      document.getElementById('kpiOpenDonation').textContent = formatRp(totals.totalOpenDonation);
+      document.getElementById('kpiDonationRealizedLabel').textContent = `Masuk: ${formatRp(totals.openDonationReceived)}`;
+      const donPctStr = totals.openDonationPct.toFixed(1).replace('.', ',') + '%';
+      document.getElementById('kpiDonationRealizedPct').textContent = donPctStr;
+      document.getElementById('kpiDonationRealizedBar').style.width = totals.openDonationPct + '%';
+
+      // Tab 1: Recap & Simulation
+      document.getElementById('recapTakjilSub').textContent = `Total ${formatNumber(totals.takjilNeedTotalBoxes)} box selama ${totals.takjilTotalDays} hari`;
+      document.getElementById('recapTakjilTotal').textContent = formatRp(totals.takjilNeedTotal);
+      document.getElementById('recapTpaTotal').textContent = formatRp(totals.tpaTotal);
+      document.getElementById('recapOtherTotal').textContent = formatRp(totals.otherTotal);
+      document.getElementById('recapGrossTotal').textContent = formatRp(totals.grossTotal);
+      document.getElementById('recapDeductTpa').textContent = `(${formatRp(totals.doubleCountDeduction)})`;
+      document.getElementById('recapNetTotal').textContent = formatRp(totals.netTotal);
+
+      document.getElementById('simTakjilNeed').textContent = formatRp(totals.takjilNeedTotal);
+      document.getElementById('simMtCommit').textContent = `- ${formatRp(totals.takjilMtTotal)}`;
+      const adjRow = document.getElementById('simTakjilLumpsumNote');
+      if (totals.takjilLumpsumAdjustment !== 0) {
+        adjRow.classList.remove('hidden');
+        document.getElementById('simTakjilAdjustment').textContent =
+          (totals.takjilLumpsumAdjustment > 0 ? '+ ' : '- ') + formatRp(Math.abs(totals.takjilLumpsumAdjustment));
+      } else {
+        adjRow.classList.add('hidden');
+      }
+      document.getElementById('simTakjilDeficitBeforeSubsidy').textContent = formatRp(totals.takjilDeficitTotal);
+      document.getElementById('inputSubsidiTakjil').value = totals.subsidiTakjil;
+      document.getElementById('simOpenDonationTakjil').textContent = formatRp(totals.openDonationTakjil);
+
+      document.getElementById('simOtherNeed').textContent = formatRp(totals.otherTotal);
+      document.getElementById('inputSubsidiOther').value = totals.subsidiOther;
+      document.getElementById('simOpenDonationOther').textContent = formatRp(totals.openDonationOther);
+
+      document.getElementById('simOpenDonationFormula').textContent = `${formatRp(totals.openDonationTakjil)} + ${formatRp(totals.openDonationOther)}`;
+      document.getElementById('simOpenDonationTotal').textContent = formatRp(totals.totalOpenDonation);
+
+      const planPctStr = totals.planCoveredPercent.toFixed(1).replace('.', ',') + '%';
+      document.getElementById('planCoveredPercent').textContent = planPctStr;
+      document.getElementById('planCoveredBar').style.width = totals.planCoveredPercent + '%';
+
+      // Audit notes
+      document.getElementById('auditTpaVal').textContent = formatRp(totals.tpaTotal);
+      const cleaningItem = appState.otherActivities.find(o => o.isAuditFlagged);
+      const auditCleaningText = document.getElementById('auditCleaningText');
+      if (cleaningItem && auditCleaningText) {
+        if (cleaningItem.calcType === 'lumpsum') {
+          auditCleaningText.innerHTML = `Tercatat <strong>Mode Lumpsum</strong> (${cleaningItem.qty} hari = ${formatRp(cleaningItem.cost)} total). Jika dihitung harian, totalnya menjadi ${formatRp(cleaningItem.qty * cleaningItem.cost)}. Bisa diubah di Tab 4.`;
+        } else {
+          auditCleaningText.innerHTML = `Aktif di <strong>Mode Perkalian Harian</strong> (${cleaningItem.qty} hari × ${formatRp(cleaningItem.cost)} = <strong>${formatRp(cleaningItem.qty * cleaningItem.cost)}</strong>).`;
+        }
+      } else if (auditCleaningText) {
+        auditCleaningText.textContent = 'Tidak ada pos kebersihan yang ditandai untuk klarifikasi khusus.';
+      }
+
+      renderGoodsDonations();
+      renderTakjilTables(totals);
+      renderTpaTable(totals);
+      renderOtherTable(totals);
+      renderLpjTab(totals);
+      populateExecutorOptions();
+      renderExecutorFilter();
+      renderPrintPreview(totals);
+      updateCloudIndicatorUI();
+      saveState();
+    }
+
+    // Render Goods Donations
+    function renderGoodsDonations() {
+      const isClosed = Boolean(appState.meta.goodsDonationClosed);
+      const pill = document.getElementById('goodsStatusPill');
+      const banner = document.getElementById('goodsClosedBanner');
+      const toggleBtn = document.getElementById('toggleGoodsClosedBtn');
+      const addBtn = document.getElementById('addGoodsBtn');
+      const kpiBadge = document.getElementById('kpiGoodsStatusBadge');
+
+      if (isClosed) {
+        pill.textContent = 'Ditutup • Tercukupi';
+        pill.className = 'px-2 py-0.5 rounded-full text-[10px] font-extrabold uppercase tracking-wide bg-emerald-100 text-emerald-800 border border-emerald-300';
+        banner.classList.remove('hidden');
+        toggleBtn.innerHTML = '<i class="fa-solid fa-lock-open"></i> Buka Kembali';
+        addBtn.classList.add('hidden');
+        if (kpiBadge) {
+          kpiBadge.innerHTML = '<i class="fa-solid fa-lock text-[9px]"></i> Donasi Barang Ditutup';
+          kpiBadge.className = 'inline-flex items-center gap-1 text-[10px] font-bold text-emerald-800 bg-emerald-100 border border-emerald-300 px-1.5 py-0.5 rounded-md mt-0.5';
+        }
+      } else {
+        pill.textContent = 'Dibuka';
+        pill.className = 'px-2 py-0.5 rounded-full text-[10px] font-extrabold uppercase tracking-wide bg-amber-100 text-amber-800 border border-amber-300';
+        banner.classList.add('hidden');
+        toggleBtn.innerHTML = '<i class="fa-solid fa-lock"></i> Tutup (Tercukupi)';
+        addBtn.classList.remove('hidden');
+        if (kpiBadge) {
+          kpiBadge.innerHTML = '<i class="fa-solid fa-box-open text-[9px]"></i> Donasi Barang Masih Dibuka';
+          kpiBadge.className = 'inline-flex items-center gap-1 text-[10px] font-bold text-amber-800 bg-amber-100 border border-amber-300 px-1.5 py-0.5 rounded-md mt-0.5';
+        }
+      }
+
+      const tbody = document.getElementById('goodsDonationTbody');
+      tbody.innerHTML = appState.goodsDonations.map((g, idx) => `
+        <tr class="${isClosed ? 'bg-slate-50/70 opacity-85' : 'hover:bg-slate-50/80'}">
+          <td class="py-2 pr-2 font-medium text-slate-500">${idx + 1}</td>
+          <td class="py-2 px-1">
+            <input type="text" value="${escapeHtml(g.name)}" ${isClosed ? 'readonly' : ''} onchange="updateGoods(${idx}, 'name', this.value)" class="table-input w-full font-medium text-slate-800" />
+          </td>
+          <td class="py-2 px-1">
+            <input type="number" min="0" value="${g.qty}" ${isClosed ? 'readonly' : ''} onchange="updateGoods(${idx}, 'qty', Number(this.value))" class="table-input w-full text-right font-semibold text-slate-700" />
+          </td>
+          <td class="py-2 px-1">
+            <input type="number" min="0" value="${g.receivedQty || 0}" ${isClosed ? 'readonly' : ''} onchange="updateGoods(${idx}, 'receivedQty', Number(this.value))" class="table-input w-full text-right font-bold text-emerald-700 bg-emerald-50/50" />
+          </td>
+          <td class="py-2 px-1">
+            <input type="text" value="${escapeHtml(g.unit)}" ${isClosed ? 'readonly' : ''} onchange="updateGoods(${idx}, 'unit', this.value)" class="table-input w-full text-slate-700" />
+          </td>
+          <td class="py-2 px-1">
+            <input type="text" value="${escapeHtml(g.note)}" ${isClosed ? 'readonly' : ''} onchange="updateGoods(${idx}, 'note', this.value)" class="table-input w-full text-slate-500 text-xs" />
+          </td>
+          <td class="py-2 pl-2 text-center">
+            ${isClosed
+              ? '<span class="text-emerald-600" title="Sudah tercukupi & ditutup"><i class="fa-solid fa-circle-check text-xs"></i></span>'
+              : `<button onclick="removeGoods(${idx})" class="text-slate-400 hover:text-rose-600 p-1 rounded-lg transition cursor-pointer" title="Hapus barang"><i class="fa-solid fa-trash-can text-xs"></i></button>`
+            }
+          </td>
+        </tr>
+      `).join('');
+    }
+
+    function toggleGoodsDonationClosed() {
+      appState.meta.goodsDonationClosed = !appState.meta.goodsDonationClosed;
+      if (appState.meta.goodsDonationClosed) {
+        appState.goodsDonations.forEach(g => {
+          if ((Number(g.receivedQty) || 0) < (Number(g.qty) || 0)) {
+            g.receivedQty = g.qty;
+          }
+        });
+      }
+      renderAll();
+      showToast(appState.meta.goodsDonationClosed
+        ? 'Donasi barang DITUTUP (sudah tercukupi). Fokus Open Donasi Uang.'
+        : 'Donasi barang dibuka kembali untuk diedit.');
+    }
+
+    // Render Tab 2: Takjil
+    function renderTakjilTables(totals) {
+      const needTbody = document.getElementById('takjilNeedTbody');
+      const mtTbody = document.getElementById('takjilMtTbody');
+      const defTbody = document.getElementById('takjilDeficitTbody');
+
+      needTbody.innerHTML = '';
+      mtTbody.innerHTML = '';
+      defTbody.innerHTML = '';
+
+      appState.takjil.forEach((row, idx) => {
+        const days = Number(row.days) || 0;
+        const needBoxes = Number(row.needBoxes) || 0;
+        const mtBoxes = Number(row.mtBoxes) || 0;
+        const costPerBox = Number(row.costPerBox) || 0;
+
+        const rowNeedBoxesTotal = days * needBoxes;
+        const rowMtBoxesTotal = days * mtBoxes;
+        const needTotal = rowNeedBoxesTotal * costPerBox;
+        const mtTotal = rowMtBoxesTotal * costPerBox;
+        const diffBoxes = Math.max(0, needBoxes - mtBoxes);
+        const standardDeficit = days * diffBoxes * costPerBox;
+        const actualDeficit = row.deficitLumpsum ? (Number(row.deficitLumpsumAmount) || 0) : standardDeficit;
+
+        needTbody.innerHTML += `
+          <tr class="hover:bg-slate-50/80">
+            <td class="py-2.5 px-2 text-slate-500 font-medium">${idx + 1}</td>
+            <td class="py-2.5 px-1">
+              <input type="text" value="${escapeHtml(row.name)}" onchange="updateTakjil(${idx}, 'name', this.value)" class="table-input w-full font-semibold text-slate-800" />
+            </td>
+            <td class="py-2.5 px-1">
+              <input type="text" value="${escapeHtml(row.unit)}" onchange="updateTakjil(${idx}, 'unit', this.value)" class="table-input w-full text-slate-600" />
+            </td>
+            <td class="py-2.5 px-1">
+              <input type="number" min="1" value="${days}" onchange="updateTakjil(${idx}, 'days', Number(this.value))" class="table-input w-full text-right font-medium" />
+            </td>
+            <td class="py-2.5 px-1">
+              <input type="number" min="0" value="${needBoxes}" onchange="updateTakjil(${idx}, 'needBoxes', Number(this.value))" class="table-input w-full text-right font-semibold text-emerald-700" />
+            </td>
+            <td class="py-2.5 px-2 text-right font-semibold text-slate-600 whitespace-nowrap">${formatNumber(rowNeedBoxesTotal)}</td>
+            <td class="py-2.5 px-1">
+              <input type="number" min="0" step="1000" value="${costPerBox}" onchange="updateTakjil(${idx}, 'costPerBox', Number(this.value))" class="table-input w-full text-right" />
+            </td>
+            <td class="py-2.5 px-2 text-right font-bold text-slate-900 whitespace-nowrap">${formatRp(needTotal)}</td>
+            <td class="py-2.5 px-1">
+              <input type="text" value="${escapeHtml(row.executor)}" onchange="updateTakjil(${idx}, 'executor', this.value)" class="table-input w-full font-medium text-slate-700" />
+            </td>
+            <td class="py-2.5 px-1">
+              <input type="text" value="${escapeHtml(row.schedule)}" onchange="updateTakjil(${idx}, 'schedule', this.value)" class="table-input w-full text-xs text-slate-600" />
+            </td>
+            <td class="py-2.5 px-2 text-center">
+              <button onclick="removeTakjilRow(${idx})" class="text-slate-400 hover:text-rose-600 p-1.5 rounded-lg transition cursor-pointer" title="Hapus baris">
+                <i class="fa-solid fa-trash-can text-xs"></i>
+              </button>
+            </td>
+          </tr>
+        `;
+
+        mtTbody.innerHTML += `
+          <tr class="hover:bg-slate-50/80">
+            <td class="py-2.5 px-2 text-slate-500 font-medium">${idx + 1}</td>
+            <td class="py-2.5 px-2 font-semibold text-slate-800">${escapeHtml(row.name)}</td>
+            <td class="py-2.5 px-2 text-slate-600">${escapeHtml(row.unit)}</td>
+            <td class="py-2.5 px-2 text-right text-slate-700">${days}</td>
+            <td class="py-2.5 px-1">
+              <input type="number" min="0" value="${mtBoxes}" onchange="updateTakjil(${idx}, 'mtBoxes', Number(this.value))" class="table-input w-full text-right font-bold text-teal-700 bg-teal-50/40" />
+            </td>
+            <td class="py-2.5 px-2 text-right font-semibold text-slate-600 whitespace-nowrap">${formatNumber(rowMtBoxesTotal)}</td>
+            <td class="py-2.5 px-2 text-right text-slate-600">${formatNumber(costPerBox)}</td>
+            <td class="py-2.5 px-2 text-right font-bold text-teal-800 whitespace-nowrap">${formatRp(mtTotal)}</td>
+            <td class="py-2.5 px-2 text-slate-700">${escapeHtml(row.executor)}</td>
+            <td class="py-2.5 px-2 text-xs text-slate-600">${escapeHtml(row.schedule)}</td>
+          </tr>
+        `;
+
+        const isLs = row.deficitLumpsum;
+        defTbody.innerHTML += `
+          <tr class="${isLs ? 'bg-amber-50/50' : 'hover:bg-slate-50/80'}">
+            <td class="py-2.5 px-2 text-slate-500 font-medium">${idx + 1}${isLs ? '*' : ''}</td>
+            <td class="py-2.5 px-2 font-semibold text-slate-800">${escapeHtml(row.name)}${isLs ? '*' : ''}</td>
+            <td class="py-2.5 px-1">
+              <button
+                onclick="toggleTakjilDeficitMode(${idx})"
+                class="px-2 py-1 rounded-lg text-xs font-semibold border transition cursor-pointer ${isLs ? 'bg-amber-100 text-amber-800 border-amber-300' : 'bg-slate-100 text-slate-700 border-slate-200 hover:bg-slate-200'}"
+              >
+                ${isLs ? 'Ls (Lumpsum)' : 'Box (Otomatis)'}
+              </button>
+            </td>
+            <td class="py-2.5 px-2 text-right text-slate-600">${isLs ? '-' : days}</td>
+            <td class="py-2.5 px-2 text-right font-semibold text-slate-700">${isLs ? '-' : formatNumber(diffBoxes) + ' box'}</td>
+            <td class="py-2.5 px-1 text-right">
+              ${isLs
+                ? `<input type="number" step="100000" value="${row.deficitLumpsumAmount}" onchange="updateTakjil(${idx}, 'deficitLumpsumAmount', Number(this.value))" class="table-input w-full text-right font-bold text-amber-800 bg-white border-amber-300" />`
+                : `<span class="text-slate-600 px-2">${formatNumber(costPerBox)}</span>`
+              }
+            </td>
+            <td class="py-2.5 px-2 text-right font-bold text-slate-900 whitespace-nowrap">${formatRp(actualDeficit)}</td>
+            <td class="py-2.5 px-2 text-slate-700">${escapeHtml(row.executor)}</td>
+            <td class="py-2.5 px-2 text-xs text-slate-600">${escapeHtml(row.schedule)}</td>
+          </tr>
+        `;
+      });
+
+      document.getElementById('takjilNeedTotalDays').textContent = `${totals.takjilTotalDays} hr`;
+      document.getElementById('takjilNeedTotalBox').textContent = `${formatNumber(totals.takjilNeedTotalBoxes)} box`;
+      document.getElementById('takjilNeedTotalCost').textContent = formatRp(totals.takjilNeedTotal);
+      document.getElementById('takjilMtTotalBox').textContent = `${formatNumber(totals.takjilMtTotalBoxes)} box`;
+      document.getElementById('takjilMtTotalCost').textContent = formatRp(totals.takjilMtTotal);
+
+      document.getElementById('takjilDeficitSubtotal').textContent = formatRp(totals.takjilDeficitTotal);
+      document.getElementById('tab2SubsidiTakjilInput').value = totals.subsidiTakjil;
+      document.getElementById('takjilSubsidyDisplay').textContent = `- ${formatRp(totals.subsidiTakjil)}`;
+      document.getElementById('takjilFinalOpenDonation').textContent = formatRp(totals.openDonationTakjil);
+    }
+
+    // Render Tab 3: TPA & Remais
+    function renderTpaTable(totals) {
+      const tbody = document.getElementById('tpaTbody');
+      tbody.innerHTML = appState.tpaRemais.map((item, idx) => {
+        const lineTotal = (Number(item.qty) || 0) * (Number(item.unitCost) || 0);
+        return `
+          <tr class="hover:bg-slate-50/80">
+            <td class="py-2.5 px-2 font-medium text-slate-500">${idx + 1}</td>
+            <td class="py-2.5 px-1">
+              <input type="text" value="${escapeHtml(item.name)}" onchange="updateTpa(${idx}, 'name', this.value)" class="table-input w-full font-semibold text-slate-800" />
+            </td>
+            <td class="py-2.5 px-1">
+              <input type="text" value="${escapeHtml(item.unit)}" onchange="updateTpa(${idx}, 'unit', this.value)" class="table-input w-full text-slate-600" />
+            </td>
+            <td class="py-2.5 px-1">
+              <input type="number" min="0" value="${item.qty}" onchange="updateTpa(${idx}, 'qty', Number(this.value))" class="table-input w-full text-right font-semibold text-emerald-700" />
+            </td>
+            <td class="py-2.5 px-1">
+              <input type="number" min="0" step="1000" value="${item.unitCost}" onchange="updateTpa(${idx}, 'unitCost', Number(this.value))" class="table-input w-full text-right" />
+            </td>
+            <td class="py-2.5 px-2 text-right font-bold text-slate-900 whitespace-nowrap">${formatRp(lineTotal)}</td>
+            <td class="py-2.5 px-2 text-center">
+              <button onclick="removeTpaRow(${idx})" class="text-slate-400 hover:text-rose-600 p-1.5 rounded-lg transition cursor-pointer" title="Hapus item">
+                <i class="fa-solid fa-trash-can text-xs"></i>
+              </button>
+            </td>
+          </tr>
+        `;
+      }).join('');
+
+      document.getElementById('tpaTableTotal').textContent = formatRp(totals.tpaTotal);
+    }
+
+    // Render Tab 4: Other Activities
+    function renderOtherTable(totals) {
+      const tbody = document.getElementById('otherTbody');
+      tbody.innerHTML = appState.otherActivities.map((item, idx) => {
+        const isLinked = item.calcType === 'linked_tpa';
+        const isLumpsum = item.calcType === 'lumpsum';
+        const lineTotal = isLinked ? totals.tpaTotal : isLumpsum ? (Number(item.cost) || 0) : (Number(item.qty) || 0) * (Number(item.cost) || 0);
+
+        const auditBanner = item.isAuditFlagged ? `
+          <div class="mt-1.5 inline-flex flex-wrap items-center gap-1.5 px-2 py-1 rounded-lg bg-amber-100/90 border border-amber-300 text-[11px] text-amber-950">
+            <i class="fa-solid fa-triangle-exclamation text-amber-600"></i>
+            <span class="font-semibold">${isLumpsum ? 'Mode Lumpsum' : 'Mode Tarif Harian'}</span>
+            <button onclick="toggleOtherCalcType(${idx})" class="underline font-bold text-emerald-800 hover:text-emerald-950 ml-1 cursor-pointer">
+              Ubah ke ${isLumpsum ? 'Tarif Harian' : 'Lumpsum (Ls)'}
+            </button>
+          </div>
+        ` : '';
+
+        const linkedBadge = isLinked ? `
+          <div class="mt-1 inline-flex items-center gap-1 px-2 py-0.5 rounded-md bg-emerald-100 text-emerald-800 text-[11px] font-semibold">
+            <i class="fa-solid fa-link"></i> Tautan Otomatis Tab 3
+          </div>
+        ` : '';
+
+        return `
+          <tr class="${isLinked ? 'bg-emerald-50/40' : item.isAuditFlagged ? 'bg-amber-50/40' : 'hover:bg-slate-50/80'}">
+            <td class="py-2.5 px-2 font-medium text-slate-500 align-top pt-3.5">${idx + 1}</td>
+            <td class="py-2.5 px-1 align-top">
+              <input type="text" value="${escapeHtml(item.name)}" ${isLinked ? 'readonly' : ''} onchange="updateOther(${idx}, 'name', this.value)" class="table-input w-full font-semibold text-slate-800 ${isLinked ? 'cursor-not-allowed opacity-90' : ''}" />
+              ${linkedBadge}
+              ${auditBanner}
+            </td>
+            <td class="py-2.5 px-1 align-top">
+              ${isLinked
+                ? `<span class="inline-block px-2.5 py-1.5 rounded-lg bg-emerald-100 text-emerald-800 text-xs font-bold">Linked Sub-RAB</span>`
+                : `<select onchange="updateOther(${idx}, 'calcType', this.value)" class="table-input text-xs font-semibold text-slate-700 bg-slate-100/80 w-full">
+                    <option value="multiply" ${item.calcType === 'multiply' ? 'selected' : ''}>Jumlah × Biaya</option>
+                    <option value="lumpsum" ${item.calcType === 'lumpsum' ? 'selected' : ''}>Lumpsum (Ls)</option>
+                   </select>`
+              }
+            </td>
+            <td class="py-2.5 px-1 align-top">
+              <input type="text" value="${escapeHtml(item.unit)}" ${isLinked ? 'readonly' : ''} onchange="updateOther(${idx}, 'unit', this.value)" class="table-input w-full text-slate-600" />
+            </td>
+            <td class="py-2.5 px-1 align-top">
+              ${isLinked
+                ? `<div class="text-right px-2 py-1 text-slate-500 font-medium">1 (Link)</div>`
+                : `<input type="number" min="0" value="${item.qty}" onchange="updateOther(${idx}, 'qty', Number(this.value))" class="table-input w-full text-right font-medium ${isLumpsum ? 'text-slate-400' : 'text-slate-800'}" />`
+              }
+            </td>
+            <td class="py-2.5 px-1 align-top">
+              ${isLinked
+                ? `<div class="text-right px-2 py-1 font-semibold text-emerald-700">${formatNumber(totals.tpaTotal)}</div>`
+                : `<input type="number" min="0" step="5000" value="${item.cost}" onchange="updateOther(${idx}, 'cost', Number(this.value))" class="table-input w-full text-right font-medium" />`
+              }
+            </td>
+            <td class="py-2.5 px-2 text-right font-bold text-slate-900 whitespace-nowrap align-top pt-3.5">${formatRp(lineTotal)}</td>
+            <td class="py-2.5 px-1 align-top">
+              <input type="text" value="${escapeHtml(item.executor)}" onchange="updateOther(${idx}, 'executor', this.value)" class="table-input w-full text-xs font-medium text-slate-700" />
+            </td>
+            <td class="py-2.5 px-1 align-top">
+              <input type="text" value="${escapeHtml(item.source)}" onchange="updateOther(${idx}, 'source', this.value)" class="table-input w-full text-xs text-slate-600" />
+            </td>
+            <td class="py-2.5 px-2 text-center align-top pt-3">
+              ${isLinked
+                ? `<span class="text-emerald-600" title="Pos tertaut dilindungi"><i class="fa-solid fa-lock text-xs"></i></span>`
+                : `<button onclick="removeOtherRow(${idx})" class="text-slate-400 hover:text-rose-600 p-1 rounded-lg transition cursor-pointer" title="Hapus pos"><i class="fa-solid fa-trash-can text-xs"></i></button>`
+              }
+            </td>
+          </tr>
+        `;
+      }).join('');
+
+      document.getElementById('otherTableTotal').textContent = formatRp(totals.otherTotal);
+      document.getElementById('tab4SubsidiOtherInput').value = totals.subsidiOther;
+      document.getElementById('otherSubsidyDisplay').textContent = `- ${formatRp(totals.subsidiOther)}`;
+      document.getElementById('otherFinalOpenDonation').textContent = formatRp(totals.openDonationOther);
+    }
+
+    // Render Tab 5: Donasi Masuk & Realisasi Belanja (LPJ)
+    function renderLpjTab(passedTotals) {
+      const totals = passedTotals || calculateTotals();
+
+      document.getElementById('lpjTotalCashIn').textContent = formatRp(totals.totalCashIn);
+      document.getElementById('lpjCashInSub').textContent = `Open Donasi ${formatRp(totals.openDonationReceived)} • Subsidi Cair ${formatRp(totals.subsidyDisbursed)}`;
+      document.getElementById('lpjTotalCashOut').textContent = formatRp(totals.totalCashOut);
+      document.getElementById('lpjCashOutSub').textContent = `Serapan ${totals.realizationPct.toFixed(1).replace('.', ',')}% dari Pagu Kas ${formatRp(totals.committeeCashBudget)}`;
+      const balEl = document.getElementById('lpjCashBalance');
+      balEl.textContent = formatRp(totals.cashBalance);
+      balEl.className = `text-xl font-extrabold mt-1 ${totals.cashBalance < 0 ? 'text-rose-600' : 'text-emerald-700'}`;
+      document.getElementById('lpjOpenDonationGap').textContent = formatRp(totals.openDonationGap);
+      document.getElementById('lpjOpenDonationPct').textContent = `Tercapai ${totals.openDonationPct.toFixed(1).replace('.', ',')}% dari target ${formatRp(totals.totalOpenDonation)}`;
+
+      // Variance Table
+      const varianceRows = [
+        { label: 'A. Takjil / Ifthar (Tanggungan Kas Panitia)', budget: totals.takjilDeficitTotal, actual: totals.expByGroup['Takjil / Ifthar'] },
+        { label: 'B. Operasional TPA & Remais', budget: totals.tpaTotal, actual: totals.expByGroup['TPA & Remais'] },
+        { label: 'C. Kegiatan Ramadhan Lainnya (Non-TPA)', budget: totals.otherNonTpaTotal, actual: totals.expByGroup['Kegiatan Ramadhan Lainnya'] }
+      ];
+
+      document.getElementById('lpjVarianceTbody').innerHTML = varianceRows.map(r => {
+        const diff = r.budget - r.actual;
+        const pct = r.budget > 0 ? (r.actual / r.budget) * 100 : (r.actual > 0 ? 100 : 0);
+        let badge = '<span class="px-2 py-0.5 rounded-full text-[11px] font-bold bg-emerald-100 text-emerald-800">Aman</span>';
+        if (diff < 0) {
+          badge = '<span class="px-2 py-0.5 rounded-full text-[11px] font-bold bg-rose-100 text-rose-800">Melebihi Pagu</span>';
+        } else if (pct >= 85) {
+          badge = '<span class="px-2 py-0.5 rounded-full text-[11px] font-bold bg-amber-100 text-amber-800">Hampir Penuh</span>';
+        }
+        return `
+          <tr class="hover:bg-slate-50">
+            <td class="py-3 px-2 font-semibold text-slate-800">${r.label}</td>
+            <td class="py-3 px-2 text-right font-medium text-slate-700 whitespace-nowrap">${formatRp(r.budget)}</td>
+            <td class="py-3 px-2 text-right font-bold text-rose-700 whitespace-nowrap">${formatRp(r.actual)}</td>
+            <td class="py-3 px-2 text-right font-bold ${diff < 0 ? 'text-rose-600' : 'text-emerald-700'} whitespace-nowrap">${formatRp(diff)}</td>
+            <td class="py-3 px-2 text-right text-slate-600 font-semibold">${pct.toFixed(1).replace('.', ',')}%</td>
+            <td class="py-3 px-2 text-center">${badge}</td>
+          </tr>
+        `;
+      }).join('');
+
+      document.getElementById('lpjVarianceTfoot').innerHTML = `
+        <tr class="bg-slate-100 font-extrabold text-slate-900 border-t-2 border-slate-300">
+          <td class="py-3 px-2">TOTAL PAGU KAS PANITIA vs REALISASI</td>
+          <td class="py-3 px-2 text-right whitespace-nowrap">${formatRp(totals.committeeCashBudget)}</td>
+          <td class="py-3 px-2 text-right text-rose-700 whitespace-nowrap">${formatRp(totals.totalCashOut)}</td>
+          <td class="py-3 px-2 text-right ${totals.remainingBudget < 0 ? 'text-rose-600' : 'text-emerald-800'} whitespace-nowrap">${formatRp(totals.remainingBudget)}</td>
+          <td class="py-3 px-2 text-right">${totals.realizationPct.toFixed(1).replace('.', ',')}%</td>
+          <td></td>
+        </tr>
+      `;
+
+      // Donations In Table
+      const donFilter = document.getElementById('donationFilterCat').value || 'ALL';
+      const donIndexed = appState.donationsIn.map((d, origIdx) => ({ d, origIdx }))
+        .filter(x => donFilter === 'ALL' || x.d.category === donFilter);
+      const donTbody = document.getElementById('donationsInTbody');
+
+      if (donIndexed.length === 0) {
+        donTbody.innerHTML = `<tr><td colspan="8" class="py-6 text-center text-xs text-slate-400">Belum ada catatan pemasukan donasi / subsidi. Klik <strong>Catat Pemasukan</strong> untuk mulai mencatat.</td></tr>`;
+      } else {
+        donTbody.innerHTML = donIndexed.map((item, displayIdx) => {
+          const d = item.d;
+          const idx = item.origIdx;
+          return `
+            <tr class="hover:bg-slate-50/80">
+              <td class="py-2 px-2 text-slate-500 font-medium">${displayIdx + 1}</td>
+              <td class="py-2 px-1">
+                <input type="date" value="${escapeHtml(d.date)}" onchange="updateDonationIn(${idx}, 'date', this.value)" class="table-input w-full text-xs text-slate-700" />
+              </td>
+              <td class="py-2 px-1">
+                <input type="text" value="${escapeHtml(d.donor)}" onchange="updateDonationIn(${idx}, 'donor', this.value)" placeholder="Hamba Allah" class="table-input w-full font-semibold text-slate-800" />
+              </td>
+              <td class="py-2 px-1">
+                <select onchange="updateDonationIn(${idx}, 'category', this.value)" class="table-input text-xs font-medium text-slate-700 bg-slate-50 w-full">
+                  <option value="Open Donasi Takjil" ${d.category === 'Open Donasi Takjil' ? 'selected' : ''}>Open Donasi Takjil</option>
+                  <option value="Open Donasi Kegiatan Lainnya" ${d.category === 'Open Donasi Kegiatan Lainnya' ? 'selected' : ''}>Open Donasi Kegiatan Lainnya</option>
+                  <option value="Open Donasi Umum" ${d.category === 'Open Donasi Umum' ? 'selected' : ''}>Open Donasi Umum</option>
+                  <option value="Pencairan Subsidi Takmir" ${d.category === 'Pencairan Subsidi Takmir' ? 'selected' : ''}>Pencairan Subsidi Takmir</option>
+                </select>
+              </td>
+              <td class="py-2 px-1">
+                <select onchange="updateDonationIn(${idx}, 'method', this.value)" class="table-input text-xs text-slate-700 bg-slate-50 w-full">
+                  <option value="Transfer" ${d.method === 'Transfer' ? 'selected' : ''}>Transfer</option>
+                  <option value="Tunai" ${d.method === 'Tunai' ? 'selected' : ''}>Tunai</option>
+                  <option value="QRIS" ${d.method === 'QRIS' ? 'selected' : ''}>QRIS</option>
+                </select>
+              </td>
+              <td class="py-2 px-1">
+                <input type="number" min="0" step="10000" value="${d.amount}" onchange="updateDonationIn(${idx}, 'amount', Number(this.value))" class="table-input w-full text-right font-bold text-emerald-700" />
+              </td>
+              <td class="py-2 px-1">
+                <input type="text" value="${escapeHtml(d.note)}" onchange="updateDonationIn(${idx}, 'note', this.value)" placeholder="Catatan..." class="table-input w-full text-xs text-slate-600" />
+              </td>
+              <td class="py-2 px-2 text-center">
+                <button onclick="removeDonationIn(${idx})" class="text-slate-400 hover:text-rose-600 p-1 rounded-lg transition cursor-pointer"><i class="fa-solid fa-trash-can text-xs"></i></button>
+              </td>
+            </tr>
+          `;
+        }).join('');
+      }
+      const filteredDonSum = donIndexed.reduce((s, x) => s + (Number(x.d.amount) || 0), 0);
+      document.getElementById('donationsInFilteredTotal').textContent = formatRp(filteredDonSum);
+
+      // Expenses Out Table
+      const expFilter = document.getElementById('expenseFilterGroup').value || 'ALL';
+      const expIndexed = appState.expensesOut.map((x, origIdx) => ({ x, origIdx }))
+        .filter(item => expFilter === 'ALL' || item.x.budgetGroup === expFilter);
+      const expTbody = document.getElementById('expensesOutTbody');
+
+      if (expIndexed.length === 0) {
+        expTbody.innerHTML = `<tr><td colspan="8" class="py-6 text-center text-xs text-slate-400">Belum ada catatan realisasi belanja. Klik <strong>Catat Pengeluaran</strong> saat mulai ada belanja/pencairan.</td></tr>`;
+      } else {
+        expTbody.innerHTML = expIndexed.map((item, displayIdx) => {
+          const x = item.x;
+          const idx = item.origIdx;
+          return `
+            <tr class="hover:bg-slate-50/80">
+              <td class="py-2 px-2 text-slate-500 font-medium">${displayIdx + 1}</td>
+              <td class="py-2 px-1">
+                <input type="date" value="${escapeHtml(x.date)}" onchange="updateExpenseOut(${idx}, 'date', this.value)" class="table-input w-full text-xs text-slate-700" />
+              </td>
+              <td class="py-2 px-1">
+                <select onchange="updateExpenseOut(${idx}, 'budgetGroup', this.value)" class="table-input text-xs font-medium text-slate-700 bg-slate-50 w-full">
+                  <option value="Takjil / Ifthar" ${x.budgetGroup === 'Takjil / Ifthar' ? 'selected' : ''}>Takjil / Ifthar</option>
+                  <option value="TPA & Remais" ${x.budgetGroup === 'TPA & Remais' ? 'selected' : ''}>TPA & Remais</option>
+                  <option value="Kegiatan Ramadhan Lainnya" ${x.budgetGroup === 'Kegiatan Ramadhan Lainnya' ? 'selected' : ''}>Kegiatan Ramadhan Lainnya</option>
+                </select>
+              </td>
+              <td class="py-2 px-1">
+                <input type="text" value="${escapeHtml(x.description)}" onchange="updateExpenseOut(${idx}, 'description', this.value)" placeholder="Uraian belanja..." class="table-input w-full font-semibold text-slate-800" />
+              </td>
+              <td class="py-2 px-1">
+                <input type="text" value="${escapeHtml(x.executor)}" onchange="updateExpenseOut(${idx}, 'executor', this.value)" class="table-input w-full text-xs text-slate-700" />
+              </td>
+              <td class="py-2 px-1">
+                <input type="text" value="${escapeHtml(x.receiptNo)}" onchange="updateExpenseOut(${idx}, 'receiptNo', this.value)" placeholder="Nota #01" class="table-input w-full text-xs text-slate-600" />
+              </td>
+              <td class="py-2 px-1">
+                <input type="number" min="0" step="5000" value="${x.amount}" onchange="updateExpenseOut(${idx}, 'amount', Number(this.value))" class="table-input w-full text-right font-bold text-rose-700" />
+              </td>
+              <td class="py-2 px-2 text-center">
+                <button onclick="removeExpenseOut(${idx})" class="text-slate-400 hover:text-rose-600 p-1 rounded-lg transition cursor-pointer"><i class="fa-solid fa-trash-can text-xs"></i></button>
+              </td>
+            </tr>
+          `;
+        }).join('');
+      }
+      const filteredExpSum = expIndexed.reduce((s, item) => s + (Number(item.x.amount) || 0), 0);
+      document.getElementById('expensesOutFilteredTotal').textContent = formatRp(filteredExpSum);
+    }
+
+    // Tab 6: Executor Filter
+    function getUnifiedItemsForExecutor() {
+      const items = [];
+      appState.takjil.forEach(row => {
+        const total = (Number(row.days) || 0) * (Number(row.needBoxes) || 0) * (Number(row.costPerBox) || 0);
+        items.push({
+          category: '1. RAB Takjil / Ifthar',
+          name: row.name,
+          volume: `${row.days} hari × ${formatNumber(row.needBoxes)} box (${formatNumber(row.days * row.needBoxes)} box) @ ${formatRp(row.costPerBox)}`,
+          executor: normalizeExecutor(row.executor),
+          scheduleOrSource: row.schedule,
+          total
+        });
+      });
+
+      appState.tpaRemais.forEach(item => {
+        const total = (Number(item.qty) || 0) * (Number(item.unitCost) || 0);
+        items.push({
+          category: '2. RAB TPA & Remais',
+          name: item.name,
+          volume: `${formatNumber(item.qty)} ${item.unit} @ ${formatRp(item.unitCost)}`,
+          executor: 'Remais',
+          scheduleOrSource: 'Takmir (Sub-RAB TPA)',
+          total
+        });
+      });
+
+      appState.otherActivities.forEach(item => {
+        if (item.calcType === 'linked_tpa') return;
+        const isLs = item.calcType === 'lumpsum';
+        const total = isLs ? (Number(item.cost) || 0) : (Number(item.qty) || 0) * (Number(item.cost) || 0);
+        items.push({
+          category: '3. Kegiatan Lainnya',
+          name: item.name,
+          volume: isLs ? `Lumpsum (${item.qty} ${item.unit})` : `${formatNumber(item.qty)} ${item.unit} @ ${formatRp(item.cost)}`,
+          executor: normalizeExecutor(item.executor),
+          scheduleOrSource: `Sumber: ${item.source}`,
+          total
+        });
+      });
+      return items;
+    }
+
+    function populateExecutorOptions() {
+      const select = document.getElementById('executorSelect');
+      const pillsContainer = document.getElementById('executorPills');
+      const currentVal = select.value || 'ALL';
+
+      const items = getUnifiedItemsForExecutor();
+      const executors = Array.from(new Set(items.map(i => i.executor)));
+
+      select.innerHTML = `<option value="ALL">Semua Pelaksana (Total Bersih)</option>` +
+        executors.map(ex => `<option value="${escapeHtml(ex)}" ${currentVal === ex ? 'selected' : ''}>${escapeHtml(ex)}</option>`).join('');
+
+      pillsContainer.innerHTML = `
+        <button onclick="selectExecutor('ALL')" class="px-3 py-1 rounded-full text-xs font-semibold transition cursor-pointer ${currentVal === 'ALL' ? 'bg-emerald-700 text-white' : 'bg-slate-100 text-slate-600 hover:bg-slate-200'}">
+          Semua Pelaksana
+        </button>
+      ` + executors.map(ex => `
+        <button onclick="selectExecutor('${escapeHtml(ex).replace(/'/g, "\\'")}')" class="px-3 py-1 rounded-full text-xs font-semibold transition cursor-pointer ${currentVal === ex ? 'bg-emerald-700 text-white' : 'bg-slate-100 text-slate-600 hover:bg-slate-200'}">
+          ${escapeHtml(ex)}
+        </button>
+      `).join('');
+    }
+
+    function selectExecutor(val) {
+      document.getElementById('executorSelect').value = val;
+      populateExecutorOptions();
+      renderExecutorFilter();
+    }
+
+    function renderExecutorFilter() {
+      const selected = document.getElementById('executorSelect').value || 'ALL';
+      const allItems = getUnifiedItemsForExecutor();
+      const filtered = selected === 'ALL' ? allItems : allItems.filter(i => i.executor === selected);
+
+      const subtotal = filtered.reduce((acc, cur) => acc + cur.total, 0);
+      document.getElementById('selectedExecutorTitle').textContent = selected === 'ALL' ? 'Semua Pelaksana / Seksi' : selected;
+      document.getElementById('selectedExecutorSubtotal').textContent = formatRp(subtotal);
+
+      const tbody = document.getElementById('executorTbody');
+      if (filtered.length === 0) {
+        tbody.innerHTML = `<tr><td colspan="7" class="py-8 text-center text-slate-400">Tidak ada item anggaran untuk pelaksana ini.</td></tr>`;
+        return;
+      }
+
+      tbody.innerHTML = filtered.map((item, idx) => `
+        <tr class="hover:bg-slate-50">
+          <td class="py-3 px-2 text-slate-500 font-medium">${idx + 1}</td>
+          <td class="py-3 px-2"><span class="px-2 py-0.5 rounded-md bg-slate-100 text-slate-700 text-xs font-semibold">${escapeHtml(item.category)}</span></td>
+          <td class="py-3 px-2 font-semibold text-slate-800">${escapeHtml(item.name)}</td>
+          <td class="py-3 px-2 text-xs text-slate-600">${escapeHtml(item.volume)}</td>
+          <td class="py-3 px-2 font-medium text-emerald-800">${escapeHtml(item.executor)}</td>
+          <td class="py-3 px-2 text-xs text-slate-500">${escapeHtml(item.scheduleOrSource)}</td>
+          <td class="py-3 px-2 text-right font-bold text-slate-900 whitespace-nowrap">${formatRp(item.total)}</td>
+        </tr>
+      `).join('');
+    }
+
+    // Tab 7: Official Print Preview (Dual Mode: RAB & LPJ)
+    function setPrintMode(mode) {
+      printMode = mode;
+      const rabBtn = document.getElementById('printModeRabBtn');
+      const lpjBtn = document.getElementById('printModeLpjBtn');
+      if (mode === 'rab') {
+        rabBtn.className = 'px-3.5 py-1.5 rounded-xl text-xs font-bold bg-amber-400 text-emerald-950 transition cursor-pointer';
+        lpjBtn.className = 'px-3.5 py-1.5 rounded-xl text-xs font-bold bg-emerald-800 text-emerald-100 hover:bg-emerald-700 transition cursor-pointer';
+      } else {
+        lpjBtn.className = 'px-3.5 py-1.5 rounded-xl text-xs font-bold bg-amber-400 text-emerald-950 transition cursor-pointer';
+        rabBtn.className = 'px-3.5 py-1.5 rounded-xl text-xs font-bold bg-emerald-800 text-emerald-100 hover:bg-emerald-700 transition cursor-pointer';
+      }
+      renderPrintPreview(calculateTotals());
+    }
+
+    function renderPrintPreview(totals) {
+      const dateStr = new Date().toLocaleDateString('id-ID', { day: 'numeric', month: 'long', year: 'numeric' });
+      document.getElementById('printDocOrganizer').textContent = appState.meta.organizer;
+      document.getElementById('printDocDateLine').textContent = `Tanggal Cetak: ${dateStr}`;
+
+      const goodsClosed = Boolean(appState.meta.goodsDonationClosed);
+      const goodsDetail = appState.goodsDonations.map(g => `${g.name} (${g.receivedQty || 0}/${g.qty} ${g.unit})`).join(', ');
+      const goodsText = goodsClosed
+        ? `DITUTUP / SUDAH TERCUKUPI (${goodsDetail || '-'}). Penggalangan berjalan khusus Donasi Uang Tunai / Transfer.`
+        : (goodsDetail || '-');
+
+      if (printMode === 'lpj') {
+        document.getElementById('printDocTitle').textContent = appState.meta.title.replace(/Rencana Anggaran Biaya \(RAB\)/i, 'LAPORAN REALISASI & PERTANGGUNGJAWABAN (LPJ)');
+
+        const donRowsHtml = appState.donationsIn.length === 0
+          ? `<tr><td colspan="6" class="py-3 text-center text-slate-500">Belum ada transaksi pemasukan tercatat.</td></tr>`
+          : appState.donationsIn.map((d, i) => `
+              <tr class="border-b border-slate-300">
+                <td class="py-1.5 px-2 text-center border-r border-slate-300">${i + 1}</td>
+                <td class="py-1.5 px-2 border-r border-slate-300">${escapeHtml(d.date)}</td>
+                <td class="py-1.5 px-2 border-r border-slate-300 font-medium">${escapeHtml(d.donor || 'Hamba Allah')}</td>
+                <td class="py-1.5 px-2 border-r border-slate-300">${escapeHtml(d.category)}</td>
+                <td class="py-1.5 px-2 border-r border-slate-300">${escapeHtml(d.method)}</td>
+                <td class="py-1.5 px-2 text-right font-semibold">${formatNumber(d.amount)}</td>
+              </tr>
+            `).join('');
+
+        const expRowsHtml = appState.expensesOut.length === 0
+          ? `<tr><td colspan="6" class="py-3 text-center text-slate-500">Belum ada transaksi pengeluaran tercatat.</td></tr>`
+          : appState.expensesOut.map((x, i) => `
+              <tr class="border-b border-slate-300">
+                <td class="py-1.5 px-2 text-center border-r border-slate-300">${i + 1}</td>
+                <td class="py-1.5 px-2 border-r border-slate-300">${escapeHtml(x.date)}</td>
+                <td class="py-1.5 px-2 border-r border-slate-300">${escapeHtml(x.budgetGroup)}</td>
+                <td class="py-1.5 px-2 border-r border-slate-300 font-medium">${escapeHtml(x.description)}</td>
+                <td class="py-1.5 px-2 border-r border-slate-300">${escapeHtml(x.receiptNo || '-')}</td>
+                <td class="py-1.5 px-2 text-right font-semibold">${formatNumber(x.amount)}</td>
+              </tr>
+            `).join('');
+
+        document.getElementById('printContentContainer').innerHTML = `
+          <div>
+            <h2 class="font-bold text-sm uppercase mb-2">1. Ringkasan Posisi Kas & Evaluasi Anggaran</h2>
+            <table class="w-full border border-slate-400 text-xs">
+              <tbody>
+                <tr class="border-b border-slate-300"><td class="py-1.5 px-2">Total Pagu Kas Dikelola Panitia (di luar swadaya box MT)</td><td class="py-1.5 px-2 text-right font-semibold">${formatRp(totals.committeeCashBudget)}</td></tr>
+                <tr class="border-b border-slate-300"><td class="py-1.5 px-2">Total Pemasukan Open Donasi Tunai</td><td class="py-1.5 px-2 text-right font-semibold">${formatRp(totals.openDonationReceived)}</td></tr>
+                <tr class="border-b border-slate-300"><td class="py-1.5 px-2">Total Pencairan Subsidi Kas Takmir</td><td class="py-1.5 px-2 text-right font-semibold">${formatRp(totals.subsidyDisbursed)}</td></tr>
+                <tr class="border-b border-slate-300 bg-slate-50"><td class="py-1.5 px-2 font-bold">TOTAL DANA MASUK (KAS IN)</td><td class="py-1.5 px-2 text-right font-bold">${formatRp(totals.totalCashIn)}</td></tr>
+                <tr class="border-b border-slate-300"><td class="py-1.5 px-2 font-bold">TOTAL REALISASI PENGELUARAN (KAS OUT)</td><td class="py-1.5 px-2 text-right font-bold">${formatRp(totals.totalCashOut)}</td></tr>
+                <tr class="bg-slate-200 font-extrabold"><td class="py-2 px-2">SALDO KAS AKHIR / BERJALAN</td><td class="py-2 px-2 text-right">${formatRp(totals.cashBalance)}</td></tr>
+              </tbody>
+            </table>
+          </div>
+
+          <div>
+            <h2 class="font-bold text-sm uppercase mb-2">2. Perbandingan Pagu RAB vs Realisasi Belanja</h2>
+            <table class="w-full border border-slate-400 text-xs">
+              <thead class="bg-slate-100 border-b border-slate-400 font-bold">
+                <tr>
+                  <th class="py-1.5 px-2 border-r border-slate-300 text-left">Pos Anggaran</th>
+                  <th class="py-1.5 px-2 border-r border-slate-300 text-right">Pagu Kas</th>
+                  <th class="py-1.5 px-2 border-r border-slate-300 text-right">Realisasi</th>
+                  <th class="py-1.5 px-2 text-right">Sisa / Selisih</th>
+                </tr>
+              </thead>
+              <tbody>
+                <tr class="border-b border-slate-300">
+                  <td class="py-1.5 px-2 border-r border-slate-300">A. Takjil / Ifthar (Tanggungan Kas)</td>
+                  <td class="py-1.5 px-2 text-right border-r border-slate-300">${formatRp(totals.takjilDeficitTotal)}</td>
+                  <td class="py-1.5 px-2 text-right border-r border-slate-300">${formatRp(totals.expByGroup['Takjil / Ifthar'])}</td>
+                  <td class="py-1.5 px-2 text-right">${formatRp(totals.takjilDeficitTotal - totals.expByGroup['Takjil / Ifthar'])}</td>
+                </tr>
+                <tr class="border-b border-slate-300">
+                  <td class="py-1.5 px-2 border-r border-slate-300">B. Operasional TPA & Remais</td>
+                  <td class="py-1.5 px-2 text-right border-r border-slate-300">${formatRp(totals.tpaTotal)}</td>
+                  <td class="py-1.5 px-2 text-right border-r border-slate-300">${formatRp(totals.expByGroup['TPA & Remais'])}</td>
+                  <td class="py-1.5 px-2 text-right">${formatRp(totals.tpaTotal - totals.expByGroup['TPA & Remais'])}</td>
+                </tr>
+                <tr class="border-b border-slate-300">
+                  <td class="py-1.5 px-2 border-r border-slate-300">C. Kegiatan Ramadhan Lainnya (Non-TPA)</td>
+                  <td class="py-1.5 px-2 text-right border-r border-slate-300">${formatRp(totals.otherNonTpaTotal)}</td>
+                  <td class="py-1.5 px-2 text-right border-r border-slate-300">${formatRp(totals.expByGroup['Kegiatan Ramadhan Lainnya'])}</td>
+                  <td class="py-1.5 px-2 text-right">${formatRp(totals.otherNonTpaTotal - totals.expByGroup['Kegiatan Ramadhan Lainnya'])}</td>
+                </tr>
+              </tbody>
+              <tfoot class="bg-slate-100 font-bold">
+                <tr>
+                  <td class="py-1.5 px-2 border-r border-slate-300">TOTAL</td>
+                  <td class="py-1.5 px-2 text-right border-r border-slate-300">${formatRp(totals.committeeCashBudget)}</td>
+                  <td class="py-1.5 px-2 text-right border-r border-slate-300">${formatRp(totals.totalCashOut)}</td>
+                  <td class="py-1.5 px-2 text-right">${formatRp(totals.remainingBudget)}</td>
+                </tr>
+              </tfoot>
+            </table>
+          </div>
+
+          <div>
+            <h2 class="font-bold text-sm uppercase mb-2">3. Rincian Pemasukan Donasi & Subsidi</h2>
+            <table class="w-full border border-slate-400 text-xs">
+              <thead class="bg-slate-100 border-b border-slate-400 font-bold">
+                <tr>
+                  <th class="py-1.5 px-2 border-r border-slate-300 w-8">No</th>
+                  <th class="py-1.5 px-2 border-r border-slate-300 text-left">Tanggal</th>
+                  <th class="py-1.5 px-2 border-r border-slate-300 text-left">Donatur / Sumber</th>
+                  <th class="py-1.5 px-2 border-r border-slate-300 text-left">Kategori</th>
+                  <th class="py-1.5 px-2 border-r border-slate-300 text-left">Metode</th>
+                  <th class="py-1.5 px-2 text-right">Nominal (Rp)</th>
+                </tr>
+              </thead>
+              <tbody>${donRowsHtml}</tbody>
+            </table>
+          </div>
+
+          <div>
+            <h2 class="font-bold text-sm uppercase mb-2">4. Rincian Realisasi Belanja / Pengeluaran</h2>
+            <table class="w-full border border-slate-400 text-xs">
+              <thead class="bg-slate-100 border-b border-slate-400 font-bold">
+                <tr>
+                  <th class="py-1.5 px-2 border-r border-slate-300 w-8">No</th>
+                  <th class="py-1.5 px-2 border-r border-slate-300 text-left">Tanggal</th>
+                  <th class="py-1.5 px-2 border-r border-slate-300 text-left">Pos RAB</th>
+                  <th class="py-1.5 px-2 border-r border-slate-300 text-left">Uraian Pengeluaran</th>
+                  <th class="py-1.5 px-2 border-r border-slate-300 text-left">Nota</th>
+                  <th class="py-1.5 px-2 text-right">Realisasi (Rp)</th>
+                </tr>
+              </thead>
+              <tbody>${expRowsHtml}</tbody>
+            </table>
+            <p class="mt-3 text-xs"><strong>Status Donasi Barang (Non-Tunai):</strong> ${escapeHtml(goodsText || '-')}</p>
+          </div>
+        `;
+        return;
+      }
+
+      // Default Print Mode: RAB Resmi
+      document.getElementById('printDocTitle').textContent = appState.meta.title;
+
+      const takjilRowsHtml = appState.takjil.map((r, i) => {
+        const totBox = r.days * r.needBoxes;
+        const tot = totBox * r.costPerBox;
+        return `
+          <tr class="border-b border-slate-300">
+            <td class="py-1.5 px-2 text-center border-r border-slate-300">${i + 1}</td>
+            <td class="py-1.5 px-2 border-r border-slate-300">${escapeHtml(r.name)}</td>
+            <td class="py-1.5 px-2 text-right border-r border-slate-300">${r.days}</td>
+            <td class="py-1.5 px-2 text-right border-r border-slate-300">${formatNumber(r.needBoxes)}</td>
+            <td class="py-1.5 px-2 text-right border-r border-slate-300">${formatNumber(totBox)}</td>
+            <td class="py-1.5 px-2 text-right border-r border-slate-300">${formatNumber(r.costPerBox)}</td>
+            <td class="py-1.5 px-2 text-right font-semibold border-r border-slate-300">${formatNumber(tot)}</td>
+            <td class="py-1.5 px-2 border-r border-slate-300">${escapeHtml(r.executor)}</td>
+            <td class="py-1.5 px-2">${escapeHtml(r.schedule)}</td>
+          </tr>
+        `;
+      }).join('');
+
+      const tpaRowsHtml = appState.tpaRemais.map((r, i) => {
+        const tot = r.qty * r.unitCost;
+        return `
+          <tr class="border-b border-slate-300">
+            <td class="py-1.5 px-2 text-center border-r border-slate-300">${i + 1}</td>
+            <td class="py-1.5 px-2 border-r border-slate-300">${escapeHtml(r.name)}</td>
+            <td class="py-1.5 px-2 text-center border-r border-slate-300">${escapeHtml(r.unit)}</td>
+            <td class="py-1.5 px-2 text-right border-r border-slate-300">${formatNumber(r.qty)}</td>
+            <td class="py-1.5 px-2 text-right border-r border-slate-300">${formatNumber(r.unitCost)}</td>
+            <td class="py-1.5 px-2 text-right font-semibold">${formatNumber(tot)}</td>
+          </tr>
+        `;
+      }).join('');
+
+      const otherRowsHtml = appState.otherActivities.map((r, i) => {
+        const isLinked = r.calcType === 'linked_tpa';
+        const isLs = r.calcType === 'lumpsum';
+        const tot = isLinked ? totals.tpaTotal : isLs ? r.cost : r.qty * r.cost;
+        const unitCostShow = isLinked ? totals.tpaTotal : r.cost;
+        return `
+          <tr class="border-b border-slate-300">
+            <td class="py-1.5 px-2 text-center border-r border-slate-300">${i + 1}</td>
+            <td class="py-1.5 px-2 border-r border-slate-300">${escapeHtml(r.name)}</td>
+            <td class="py-1.5 px-2 text-center border-r border-slate-300">${escapeHtml(r.unit)}</td>
+            <td class="py-1.5 px-2 text-right border-r border-slate-300">${isLinked || isLs ? 'Ls' : formatNumber(r.qty)}</td>
+            <td class="py-1.5 px-2 text-right border-r border-slate-300">${formatNumber(unitCostShow)}</td>
+            <td class="py-1.5 px-2 text-right font-semibold border-r border-slate-300">${formatNumber(tot)}</td>
+            <td class="py-1.5 px-2 border-r border-slate-300">${escapeHtml(r.executor)}</td>
+            <td class="py-1.5 px-2">${escapeHtml(r.source)}</td>
+          </tr>
+        `;
+      }).join('');
+
+      document.getElementById('printContentContainer').innerHTML = `
+        <div>
+          <h2 class="font-bold text-sm uppercase mb-2">1. RAB Penyediaan Takjil / Ifthar</h2>
+          <table class="w-full border border-slate-400 text-xs">
+            <thead class="bg-slate-100 border-b border-slate-400 font-bold">
+              <tr>
+                <th class="py-1.5 px-2 border-r border-slate-300 w-8">No</th>
+                <th class="py-1.5 px-2 border-r border-slate-300 text-left">Uraian</th>
+                <th class="py-1.5 px-2 border-r border-slate-300 text-right">Hari</th>
+                <th class="py-1.5 px-2 border-r border-slate-300 text-right">Box/Hr</th>
+                <th class="py-1.5 px-2 border-r border-slate-300 text-right">Total Box</th>
+                <th class="py-1.5 px-2 border-r border-slate-300 text-right">Biaya/Box</th>
+                <th class="py-1.5 px-2 border-r border-slate-300 text-right">Total Biaya</th>
+                <th class="py-1.5 px-2 border-r border-slate-300 text-left">Pelaksana</th>
+                <th class="py-1.5 px-2 text-left">Jadwal</th>
+              </tr>
+            </thead>
+            <tbody>${takjilRowsHtml}</tbody>
+            <tfoot class="bg-slate-50 font-bold">
+              <tr>
+                <td colspan="2" class="py-1.5 px-2 border-r border-slate-300">Total Kebutuhan Takjil</td>
+                <td class="py-1.5 px-2 text-right border-r border-slate-300">${totals.takjilTotalDays}</td>
+                <td class="py-1.5 px-2 border-r border-slate-300"></td>
+                <td class="py-1.5 px-2 text-right border-r border-slate-300">${formatNumber(totals.takjilNeedTotalBoxes)}</td>
+                <td class="py-1.5 px-2 border-r border-slate-300"></td>
+                <td class="py-1.5 px-2 text-right border-r border-slate-300">${formatRp(totals.takjilNeedTotal)}</td>
+                <td colspan="2"></td>
+              </tr>
+            </tfoot>
+          </table>
+
+          <div class="mt-2 p-2.5 bg-slate-50 border border-slate-300 text-xs grid grid-cols-2 gap-1">
+            <div>Kesanggupan Majelis Taklim/Jamaah (${formatNumber(totals.takjilMtTotalBoxes)} box):</div><div class="text-right font-semibold">${formatRp(totals.takjilMtTotal)}</div>
+            <div>Kekurangan yang Menjadi Tanggungan Takmir:</div><div class="text-right font-semibold">${formatRp(totals.takjilDeficitTotal)}</div>
+            <div>Subsidi Takmir yang Tersedia:</div><div class="text-right font-semibold">${formatRp(totals.subsidiTakjil)}</div>
+            <div class="font-bold">Target Open Donasi Takjil:</div><div class="text-right font-bold">${formatRp(totals.openDonationTakjil)}</div>
+          </div>
+        </div>
+
+        <div>
+          <h2 class="font-bold text-sm uppercase mb-2">2. RAB Pelaksanaan TPA dan Kegiatan Remais</h2>
+          <table class="w-full border border-slate-400 text-xs">
+            <thead class="bg-slate-100 border-b border-slate-400 font-bold">
+              <tr>
+                <th class="py-1.5 px-2 border-r border-slate-300 w-8">No</th>
+                <th class="py-1.5 px-2 border-r border-slate-300 text-left">Kebutuhan</th>
+                <th class="py-1.5 px-2 border-r border-slate-300">Satuan</th>
+                <th class="py-1.5 px-2 border-r border-slate-300 text-right">Jumlah</th>
+                <th class="py-1.5 px-2 border-r border-slate-300 text-right">Biaya Satuan</th>
+                <th class="py-1.5 px-2 text-right">Total Biaya</th>
+              </tr>
+            </thead>
+            <tbody>${tpaRowsHtml}</tbody>
+            <tfoot class="bg-slate-50 font-bold">
+              <tr>
+                <td colspan="5" class="py-1.5 px-2 border-r border-slate-300">Total Kebutuhan TPA dan Remais</td>
+                <td class="py-1.5 px-2 text-right">${formatRp(totals.tpaTotal)}</td>
+              </tr>
+            </tfoot>
+          </table>
+        </div>
+
+        <div>
+          <h2 class="font-bold text-sm uppercase mb-2">3. RAB Kebutuhan Kegiatan Ramadhan Lainnya</h2>
+          <table class="w-full border border-slate-400 text-xs">
+            <thead class="bg-slate-100 border-b border-slate-400 font-bold">
+              <tr>
+                <th class="py-1.5 px-2 border-r border-slate-300 w-8">No</th>
+                <th class="py-1.5 px-2 border-r border-slate-300 text-left">Kebutuhan</th>
+                <th class="py-1.5 px-2 border-r border-slate-300">Satuan</th>
+                <th class="py-1.5 px-2 border-r border-slate-300 text-right">Jumlah</th>
+                <th class="py-1.5 px-2 border-r border-slate-300 text-right">Biaya</th>
+                <th class="py-1.5 px-2 border-r border-slate-300 text-right">Total Biaya</th>
+                <th class="py-1.5 px-2 border-r border-slate-300 text-left">Pelaksana</th>
+                <th class="py-1.5 px-2 text-left">Sumber</th>
+              </tr>
+            </thead>
+            <tbody>${otherRowsHtml}</tbody>
+            <tfoot class="bg-slate-50 font-bold">
+              <tr>
+                <td colspan="5" class="py-1.5 px-2 border-r border-slate-300">Total Kebutuhan Kegiatan Lainnya</td>
+                <td class="py-1.5 px-2 text-right border-r border-slate-300">${formatRp(totals.otherTotal)}</td>
+                <td colspan="2"></td>
+              </tr>
+            </tfoot>
+          </table>
+        </div>
+
+        <div>
+          <h2 class="font-bold text-sm uppercase mb-2">4. Rekapitulasi Anggaran dan Kebutuhan Dana</h2>
+          <table class="w-full border border-slate-400 text-xs">
+            <tbody>
+              <tr class="border-b border-slate-300"><td class="py-1.5 px-2">A. Penyediaan takjil / ifthar</td><td class="py-1.5 px-2 text-right font-semibold">${formatRp(totals.takjilNeedTotal)}</td></tr>
+              <tr class="border-b border-slate-300"><td class="py-1.5 px-2">B. TPA dan kegiatan Remais</td><td class="py-1.5 px-2 text-right font-semibold">${formatRp(totals.tpaTotal)}</td></tr>
+              <tr class="border-b border-slate-300"><td class="py-1.5 px-2">C. Kegiatan Ramadhan lainnya (termasuk operasional TPA/Remais)</td><td class="py-1.5 px-2 text-right font-semibold">${formatRp(totals.otherTotal)}</td></tr>
+              <tr class="border-b border-slate-300 bg-slate-50"><td class="py-1.5 px-2 font-semibold">Jumlah Kotor Seluruh Tabel</td><td class="py-1.5 px-2 text-right font-bold">${formatRp(totals.grossTotal)}</td></tr>
+              <tr class="border-b border-slate-300"><td class="py-1.5 px-2">Pengurang: pos TPA/Remais yang tertaut pada bagian C</td><td class="py-1.5 px-2 text-right">(${formatRp(totals.doubleCountDeduction)})</td></tr>
+              <tr class="bg-slate-200 font-extrabold"><td class="py-2 px-2">TOTAL RAB TANPA PENGHITUNGAN GANDA</td><td class="py-2 px-2 text-right">${formatRp(totals.netTotal)}</td></tr>
+            </tbody>
+          </table>
+          <p class="mt-2 text-xs">
+            <strong>Ringkasan Target Open Donasi Tunai:</strong> ${formatRp(totals.openDonationTakjil)} + ${formatRp(totals.openDonationOther)} = <strong>${formatRp(totals.totalOpenDonation)}</strong>.<br/>
+            <strong>Donasi Barang (Non-Tunai):</strong> ${escapeHtml(goodsText || '-')}.
+          </p>
+        </div>
+
+        <div class="text-xs text-slate-700 border-t border-slate-300 pt-3">
+          <div class="font-bold text-slate-900 mb-1">5. Catatan Klarifikasi</div>
+          <ol class="list-decimal list-inside space-y-1">
+            <li>Anggaran Operasional TPA & Remais sebesar ${formatRp(totals.tpaTotal)} tertaut otomatis pada tabel Kegiatan Lainnya dan dikurangkan satu kali pada Rekapitulasi agar bebas penghitungan ganda.</li>
+            <li>${escapeHtml(appState.meta.customNote || '-')}</li>
+          </ol>
+        </div>
+      `;
+    }
+
+    // Updaters
+    document.getElementById('headerTitleInput').addEventListener('change', e => updateMeta('title', e.target.value));
+    document.getElementById('headerOrganizerInput').addEventListener('change', e => updateMeta('organizer', e.target.value));
+
+    function updateMeta(field, val) {
+      appState.meta[field] = val;
+      renderAll();
+    }
+
+    function updateSubsidy(type, val) {
+      appState.subsidies[type] = Math.max(0, Number(val) || 0);
+      renderAll();
+      showToast('Simulasi subsidi Takmir diperbarui');
+    }
+
+    function updateTakjil(idx, field, val) {
+      appState.takjil[idx][field] = val;
+      renderAll();
+    }
+
+    function toggleTakjilDeficitMode(idx) {
+      const row = appState.takjil[idx];
+      row.deficitLumpsum = !row.deficitLumpsum;
+      if (row.deficitLumpsum && !row.deficitLumpsumAmount) row.deficitLumpsumAmount = 4000000;
+      renderAll();
+      showToast(`Mode kekurangan ${row.name} diubah ke ${row.deficitLumpsum ? 'Lumpsum (Ls)' : 'Otomatis Box'}`);
+    }
+
+    function addTakjilRow() {
+      const num = appState.takjil.length + 1;
+      appState.takjil.push({
+        id: 'tkj-' + Date.now(),
+        name: `Takjil Tambahan #${num}`,
+        unit: 'Box',
+        days: 1,
+        needBoxes: 100,
+        mtBoxes: 50,
+        costPerBox: 15000,
+        executor: 'RW 60',
+        schedule: 'Ramadhan 1448 H',
+        deficitLumpsum: false,
+        deficitLumpsumAmount: 0
+      });
+      renderAll();
+      showToast('Baris takjil baru ditambahkan');
+    }
+
+    function removeTakjilRow(idx) {
+      if (appState.takjil.length <= 1) {
+        showToast('Minimal harus ada 1 baris pada tabel takjil', 'warning');
+        return;
+      }
+      appState.takjil.splice(idx, 1);
+      renderAll();
+      showToast('Baris takjil dihapus');
+    }
+
+    function updateTpa(idx, field, val) {
+      appState.tpaRemais[idx][field] = val;
+      renderAll();
+    }
+
+    function addTpaRow() {
+      appState.tpaRemais.push({ id: 'tpa-' + Date.now(), name: 'Kebutuhan TPA/Remais Baru', unit: 'Paket', qty: 1, unitCost: 100000 });
+      renderAll();
+      showToast('Item TPA & Remais ditambahkan');
+    }
+
+    function removeTpaRow(idx) {
+      appState.tpaRemais.splice(idx, 1);
+      renderAll();
+      showToast('Item TPA & Remais dihapus');
+    }
+
+    function updateOther(idx, field, val) {
+      appState.otherActivities[idx][field] = val;
+      renderAll();
+    }
+
+    function toggleOtherCalcType(idx) {
+      const item = appState.otherActivities[idx];
+      item.calcType = item.calcType === 'lumpsum' ? 'multiply' : 'lumpsum';
+      renderAll();
+      showToast(`Mode diubah ke ${item.calcType === 'lumpsum' ? 'Lumpsum' : 'Perkalian Harian'}`);
+    }
+
+    function addOtherRow() {
+      appState.otherActivities.push({
+        id: 'oth-' + Date.now(),
+        name: 'Pos Kegiatan Ramadhan Baru',
+        calcType: 'multiply',
+        unit: 'Paket',
+        qty: 1,
+        cost: 250000,
+        executor: 'Panitia Ramadhan',
+        source: 'Takmir'
+      });
+      renderAll();
+      showToast('Pos kegiatan baru ditambahkan');
+    }
+
+    function removeOtherRow(idx) {
+      appState.otherActivities.splice(idx, 1);
+      renderAll();
+      showToast('Pos kegiatan dihapus');
+    }
+
+    function updateGoods(idx, field, val) {
+      appState.goodsDonations[idx][field] = val;
+      renderAll();
+    }
+
+    function addGoodsDonation() {
+      appState.goodsDonations.push({ id: 'gd-' + Date.now(), name: 'Donasi Barang Baru', qty: 10, receivedQty: 0, unit: 'Dus', note: 'Keterangan kemasan' });
+      renderAll();
+      showToast('Donasi barang non-tunai ditambahkan');
+    }
+
+    function removeGoods(idx) {
+      appState.goodsDonations.splice(idx, 1);
+      renderAll();
+      showToast('Donasi barang dihapus');
+    }
+
+    // LPJ Updaters
+    function addDonationIn() {
+      appState.donationsIn.unshift({
+        id: 'don-' + Date.now(),
+        date: todayISO(),
+        donor: 'Hamba Allah',
+        category: 'Open Donasi Takjil',
+        method: 'Transfer',
+        amount: 500000,
+        note: ''
+      });
+      renderAll();
+      showToast('Baris pemasukan donasi ditambahkan');
+    }
+
+    function updateDonationIn(idx, field, val) {
+      appState.donationsIn[idx][field] = val;
+      renderAll();
+    }
+
+    function removeDonationIn(idx) {
+      appState.donationsIn.splice(idx, 1);
+      renderAll();
+      showToast('Catatan pemasukan dihapus');
+    }
+
+    function addExpenseOut() {
+      appState.expensesOut.unshift({
+        id: 'exp-' + Date.now(),
+        date: todayISO(),
+        budgetGroup: 'Takjil / Ifthar',
+        description: 'Pembayaran konsumsi / perlengkapan',
+        executor: 'Panitia Ramadhan',
+        receiptNo: 'Nota #' + (appState.expensesOut.length + 1),
+        amount: 250000
+      });
+      renderAll();
+      showToast('Baris realisasi belanja ditambahkan');
+    }
+
+    function updateExpenseOut(idx, field, val) {
+      appState.expensesOut[idx][field] = val;
+      renderAll();
+    }
+
+    function removeExpenseOut(idx) {
+      appState.expensesOut.splice(idx, 1);
+      renderAll();
+      showToast('Catatan pengeluaran dihapus');
+    }
+
+    // Cloud Sync Functions (CORS-Free GAS)
+    function openCloudModal() {
+      document.getElementById('cloudUrlInput').value = cloudCfg.url || '';
+      document.getElementById('cloudPinInput').value = cloudCfg.pin || '';
+      document.getElementById('cloudEditorInput').value = cloudCfg.editor || 'Bendahara Panitia';
+      updateCloudIndicatorUI();
+      document.getElementById('cloudModal').classList.remove('hidden');
+      document.getElementById('cloudModal').classList.add('flex');
+    }
+
+    function closeCloudModal() {
+      document.getElementById('cloudModal').classList.add('hidden');
+      document.getElementById('cloudModal').classList.remove('flex');
+    }
+
+    function saveCloudConfig() {
+      cloudCfg.url = document.getElementById('cloudUrlInput').value.trim();
+      cloudCfg.pin = document.getElementById('cloudPinInput').value.trim();
+      cloudCfg.editor = document.getElementById('cloudEditorInput').value.trim() || 'Panitia';
+      persistCloudConfig();
+      showToast('Pengaturan Cloud disimpan');
+    }
+
+    async function testCloudConnection() {
+      saveCloudConfig();
+      if (!cloudCfg.url) {
+        showToast('Masukkan URL Web App Google Apps Script dulu', 'warning');
+        return;
+      }
+      try {
+        showToast('Menguji koneksi Google Sheets...');
+        const url = `${cloudCfg.url}?action=ping&pin=${encodeURIComponent(cloudCfg.pin)}`;
+        const res = await fetch(url);
+        const data = await res.json();
+        if (data.ok) {
+          showToast(`Terhubung ke: ${data.spreadsheetName || 'Google Sheets'}`);
+        } else {
+          showToast(data.error || 'Koneksi ditolak', 'warning');
+        }
+      } catch (err) {
+        showToast('Gagal terhubung. Pastikan deploy Web App akses "Anyone".', 'warning');
+      }
+    }
+
+    async function pullFromCloud() {
+      saveCloudConfig();
+      if (!cloudCfg.url) {
+        showToast('URL Google Apps Script belum diisi', 'warning');
+        return;
+      }
+      try {
+        showToast('Mengambil data terbaru dari Google Sheets...');
+        const url = `${cloudCfg.url}?action=load&pin=${encodeURIComponent(cloudCfg.pin)}`;
+        const res = await fetch(url);
+        const data = await res.json();
+        if (!data.ok) {
+          showToast(data.error || 'Gagal memuat data cloud', 'warning');
+          return;
+        }
+        if (data.empty) {
+          showToast('Cloud masih kosong. Klik "Simpan ke Cloud (Push)" untuk inisialisasi.', 'warning');
+          return;
+        }
+        appState = ensureStateShape(data.state);
+        cloudCfg.lastSync = `Pull ${new Date().toLocaleTimeString('id-ID')} (oleh ${data.updatedBy || 'Panitia'})`;
+        persistCloudConfig();
+        renderAll();
+        showToast('Data terbaru dari Google Sheets berhasil dimuat!');
+      } catch (err) {
+        showToast('Gagal mengambil data cloud: ' + err.message, 'warning');
+      }
+    }
+
+    async function pushToCloud() {
+      saveCloudConfig();
+      if (!cloudCfg.url) {
+        showToast('URL Google Apps Script belum diisi', 'warning');
+        return;
+      }
+      try {
+        showToast('Menyimpan RAB & LPJ ke Google Sheets...');
+        const totals = calculateTotals();
+        const res = await fetch(cloudCfg.url, {
+          method: 'POST',
+          headers: { 'Content-Type': 'text/plain;charset=utf-8' },
+          body: JSON.stringify({
+            action: 'save',
+            pin: cloudCfg.pin,
+            updatedBy: cloudCfg.editor,
+            state: appState,
+            summary: totals
+          })
+        });
+        const data = await res.json();
+        if (!data.ok) {
+          showToast(data.error || 'Gagal menyimpan ke cloud', 'warning');
+          return;
+        }
+        cloudCfg.lastSync = `Push ${new Date().toLocaleTimeString('id-ID')} oleh ${cloudCfg.editor}`;
+        persistCloudConfig();
+        showToast('Berhasil disimpan & disinkronkan ke Google Sheets!');
+      } catch (err) {
+        showToast('Gagal Push ke cloud: ' + err.message, 'warning');
+      }
+    }
+
+    // Backup & Restore JSON
+    function exportBackupJSON() {
+      const payload = {
+        app: 'RAB_LPJ_Ramadhan_Al_Marhamah_1448H',
+        exportedAt: new Date().toISOString(),
+        state: appState
+      };
+      const blob = new Blob([JSON.stringify(payload, null, 2)], { type: 'application/json' });
+      const url = URL.createObjectURL(blob);
+      const a = document.createElement('a');
+      a.href = url;
+      a.download = `Backup_RAB_LPJ_1448H_${todayISO()}.json`;
+      document.body.appendChild(a);
+      a.click();
+      document.body.removeChild(a);
+      URL.revokeObjectURL(url);
+      showToast('File Backup JSON berhasil diunduh');
+    }
+
+    function handleImportJSON(event) {
+      const file = event.target.files && event.target.files[0];
+      if (!file) return;
+      const reader = new FileReader();
+      reader.onload = function(e) {
+        try {
+          const parsed = JSON.parse(e.target.result);
+          const importedState = parsed.state ? parsed.state : parsed;
+          if (!importedState || !Array.isArray(importedState.takjil)) {
+            showToast('Format file JSON tidak sesuai struktur RAB ini', 'warning');
+            return;
+          }
+          openModal(
+            'Pulihkan Data dari Backup JSON?',
+            `Data saat ini akan digantikan oleh isi file "${file.name}". Lanjutkan?`,
+            () => {
+              appState = ensureStateShape(importedState);
+              renderAll();
+              closeCloudModal();
+              showToast('Data berhasil dipulihkan dari file JSON!');
+            }
+          );
+        } catch (err) {
+          showToast('File JSON rusak atau tidak valid', 'warning');
+        } finally {
+          event.target.value = '';
+        }
+      };
+      reader.readAsText(file);
+    }
+
+    // WhatsApp Share Functions
+    function openWaModal() {
+      setWaMode(waMode);
+      document.getElementById('waModal').classList.remove('hidden');
+      document.getElementById('waModal').classList.add('flex');
+    }
+
+    function closeWaModal() {
+      document.getElementById('waModal').classList.add('hidden');
+      document.getElementById('waModal').classList.remove('flex');
+    }
+
+    function setWaMode(mode) {
+      waMode = mode;
+      const rabBtn = document.getElementById('waModeRabBtn');
+      const lpjBtn = document.getElementById('waModeLpjBtn');
+      if (mode === 'rab') {
+        rabBtn.className = 'flex-1 py-2 px-3 rounded-xl text-xs font-bold bg-emerald-700 text-white transition cursor-pointer';
+        lpjBtn.className = 'flex-1 py-2 px-3 rounded-xl text-xs font-bold bg-slate-100 text-slate-700 hover:bg-slate-200 transition cursor-pointer';
+      } else {
+        lpjBtn.className = 'flex-1 py-2 px-3 rounded-xl text-xs font-bold bg-emerald-700 text-white transition cursor-pointer';
+        rabBtn.className = 'flex-1 py-2 px-3 rounded-xl text-xs font-bold bg-slate-100 text-slate-700 hover:bg-slate-200 transition cursor-pointer';
+      }
+      document.getElementById('waMessagePreview').value = buildWaText(mode);
+    }
+
+    function buildWaText(mode) {
+      const t = calculateTotals();
+      const goodsClosed = Boolean(appState.meta.goodsDonationClosed);
+      const goodsLines = appState.goodsDonations.map(g => `• ${g.name}: ${g.receivedQty || 0}/${g.qty} ${g.unit}`).join('\n');
+      const goodsSection = goodsClosed
+        ? `*DONASI BARANG (NON-TUNAI): DITUTUP / SUDAH TERCUKUPI*\nAlhamdulillah kebutuhan barang (${appState.goodsDonations.map(g => g.name).join(' & ')}) telah terpenuhi.\nSaat ini Open Donasi yang masih dibuka *KHUSUS BERUPA DONASI UANG TUNAI / TRANSFER*.`
+        : `*KEBUTUHAN DONASI BARANG (NON-TUNAI)*\n${goodsLines || '-'}`;
+
+      if (mode === 'lpj') {
+        return `*UPDATE REALISASI & OPEN DONASI UANG*
+${appState.meta.organizer}
+_Per tanggal: ${new Date().toLocaleDateString('id-ID', { day: 'numeric', month: 'long', year: 'numeric' })}_
+
+*1. PROGRES OPEN DONASI UANG TUNAI*
+• Target Open Donasi Uang: ${formatRp(t.totalOpenDonation)}
+• Donasi Terkumpul: *${formatRp(t.openDonationReceived)}* (${t.openDonationPct.toFixed(1).replace('.', ',')}%)
+• Kekurangan Target: *${formatRp(t.openDonationGap)}*
+
+*2. POSISI KAS PANITIA*
+• Total Dana Masuk (Donasi + Subsidi): ${formatRp(t.totalCashIn)}
+• Total Realisasi Belanja: ${formatRp(t.totalCashOut)}
+• *Saldo Kas Berjalan: ${formatRp(t.cashBalance)}*
+
+*3. SERAPAN PER POS ANGGARAN*
+• Takjil/Ifthar: ${formatRp(t.expByGroup['Takjil / Ifthar'])} / ${formatRp(t.takjilDeficitTotal)}
+• TPA & Remais: ${formatRp(t.expByGroup['TPA & Remais'])} / ${formatRp(t.tpaTotal)}
+• Kegiatan Lainnya: ${formatRp(t.expByGroup['Kegiatan Ramadhan Lainnya'])} / ${formatRp(t.otherNonTpaTotal)}
+
+*4.* ${goodsSection}
+
+Jazakumullahu khairan katsiran atas partisipasi seluruh jamaah.`;
+      }
+
+      return `*RINGKASAN ${appState.meta.title.toUpperCase()}*
+${appState.meta.organizer}
+
+*1. REKAPITULASI ANGGARAN BERSIH*
+• Takjil / Ifthar (${formatNumber(t.takjilNeedTotalBoxes)} box / ${t.takjilTotalDays} hr): ${formatRp(t.takjilNeedTotal)}
+• TPA & Remais: ${formatRp(t.tpaTotal)}
+• Kegiatan Ramadhan Lainnya (non-TPA): ${formatRp(t.otherNonTpaTotal)}
+• *Total RAB Bersih: ${formatRp(t.netTotal)}*
+
+*2. SKEMA SUMBER DANA*
+• Swadaya Majelis Taklim (${formatNumber(t.takjilMtTotalBoxes)} box): ${formatRp(t.takjilMtTotal)}
+• Subsidi Kas Takmir: ${formatRp(t.totalTakmirSubsidy)}
+• *Target Open Donasi Uang (Aktif): ${formatRp(t.totalOpenDonation)}*
+  - Kekurangan Takjil: ${formatRp(t.openDonationTakjil)}
+  - Kegiatan Lainnya: ${formatRp(t.openDonationOther)}
+
+*3.* ${goodsSection}
+
+Mari bersama menyukseskan syiar Ramadhan 1448 H Masjid Al-Marhamah PCGP.`;
+    }
+
+    function copyWaMessage() {
+      const txt = document.getElementById('waMessagePreview').value;
+      if (navigator.clipboard && navigator.clipboard.writeText) {
+        navigator.clipboard.writeText(txt).then(() => showToast('Teks laporan disalin ke clipboard'));
+      } else {
+        const el = document.getElementById('waMessagePreview');
+        el.select();
+        document.execCommand('copy');
+        showToast('Teks laporan disalin');
+      }
+    }
+
+    function openWhatsAppLink() {
+      const txt = document.getElementById('waMessagePreview').value;
+      window.open('https://wa.me/?text=' + encodeURIComponent(txt), '_blank');
+    }
+
+    // Readme Modal
+    function openReadmeModal() {
+      document.getElementById('readmeModal').classList.remove('hidden');
+      document.getElementById('readmeModal').classList.add('flex');
+    }
+    function closeReadmeModal() {
+      document.getElementById('readmeModal').classList.add('hidden');
+      document.getElementById('readmeModal').classList.remove('flex');
+    }
+
+    // Tab Navigation
+    function switchTab(tabId) {
+      activeTab = tabId;
+      document.querySelectorAll('.tab-panel').forEach(p => p.classList.add('hidden'));
+      document.getElementById(tabId).classList.remove('hidden');
+
+      document.querySelectorAll('.tab-btn').forEach(btn => {
+        btn.classList.remove('bg-emerald-800', 'text-white', 'shadow-xs');
+        btn.classList.add('text-slate-600', 'hover:bg-slate-100');
+      });
+
+      const activeBtn = document.getElementById('btn-' + tabId);
+      activeBtn.classList.remove('text-slate-600', 'hover:bg-slate-100');
+      activeBtn.classList.add('bg-emerald-800', 'text-white', 'shadow-xs');
+    }
+
+    function printOfficialDoc(mode) {
+      setPrintMode(mode || 'rab');
+      switchTab('tab7');
+      setTimeout(() => window.print(), 200);
+    }
+
+    function confirmResetDefault() {
+      openModal(
+        'Reset ke Template Default 1448 H?',
+        'Seluruh perubahan RAB, catatan donasi masuk, dan realisasi belanja lokal akan dikembalikan ke template awal Ramadhan 1448 H / 2027 M.',
+        () => {
+          appState = JSON.parse(JSON.stringify(DEFAULT_DATA));
+          renderAll();
+          showToast('Data dikembalikan ke template default Ramadhan 1448 H');
+        }
+      );
+    }
+
+    // Export Complete CSV/Excel (RAB + LPJ)
+    function exportToCSV() {
+      const t = calculateTotals();
+      const rows = [
+        ['SISTEM RAB, PENDANAAN & LPJ PANITIA RAMADHAN 1448 H'],
+        [appState.meta.title],
+        [appState.meta.organizer],
+        [],
+        ['REKAPITULASI ANGGARAN & POSISI KAS'],
+        ['Uraian', 'Jumlah (Rp)'],
+        ['A. Penyediaan Takjil / Ifthar', t.takjilNeedTotal],
+        ['B. TPA dan Kegiatan Remais', t.tpaTotal],
+        ['C. Kegiatan Ramadhan Lainnya (termasuk TPA/Remais)', t.otherTotal],
+        ['Pengurang Hitung Ganda (TPA/Remais)', -t.doubleCountDeduction],
+        ['TOTAL RAB BERSIH', t.netTotal],
+        ['Kesanggupan Majelis Taklim / Jamaah', t.takjilMtTotal],
+        ['Total Subsidi Kas Takmir (Rencana)', t.totalTakmirSubsidy],
+        ['Target Open Donasi Tunai', t.totalOpenDonation],
+        ['Realisasi Dana Masuk (Donasi + Subsidi Cair)', t.totalCashIn],
+        ['Realisasi Pengeluaran / Belanja', t.totalCashOut],
+        ['Saldo Kas Berjalan', t.cashBalance],
+        [],
+        ['RINCIAN 1: KEBUTUHAN TAKJIL / IFTHAR'],
+        ['No', 'Uraian', 'Hari', 'Box/Hari', 'Total Box', 'MT Box/Hari', 'Biaya/Box', 'Total Kebutuhan', 'Total MT', 'Kekurangan Takmir', 'Pelaksana', 'Jadwal']
+      ];
+
+      appState.takjil.forEach((r, i) => {
+        const totBox = r.days * r.needBoxes;
+        const needTot = totBox * r.costPerBox;
+        const mtTot = r.days * r.mtBoxes * r.costPerBox;
+        const diffBox = Math.max(0, r.needBoxes - r.mtBoxes);
+        const defTot = r.deficitLumpsum ? r.deficitLumpsumAmount : r.days * diffBox * r.costPerBox;
+        rows.push([i + 1, r.name, r.days, r.needBoxes, totBox, r.mtBoxes, r.costPerBox, needTot, mtTot, defTot, r.executor, r.schedule]);
+      });
+
+      rows.push([], ['RINCIAN 2: TPA & REMAIS'], ['No', 'Kebutuhan', 'Satuan', 'Jumlah', 'Biaya Satuan', 'Total Biaya']);
+      appState.tpaRemais.forEach((r, i) => {
+        rows.push([i + 1, r.name, r.unit, r.qty, r.unitCost, r.qty * r.unitCost]);
+      });
+
+      rows.push([], ['RINCIAN 3: KEGIATAN RAMADHAN LAINNYA'], ['No', 'Kebutuhan', 'Tipe', 'Satuan', 'Jumlah', 'Biaya', 'Total Biaya', 'Pelaksana', 'Sumber']);
+      appState.otherActivities.forEach((r, i) => {
+        const isLinked = r.calcType === 'linked_tpa';
+        const isLs = r.calcType === 'lumpsum';
+        const tot = isLinked ? t.tpaTotal : isLs ? r.cost : r.qty * r.cost;
+        rows.push([i + 1, r.name, r.calcType, r.unit, r.qty, isLinked ? t.tpaTotal : r.cost, tot, r.executor, r.source]);
+      });
+
+      rows.push([], ['RINCIAN 4: PEMASUKAN OPEN DONASI & SUBSIDI'], ['No', 'Tanggal', 'Donatur', 'Kategori', 'Metode', 'Nominal (Rp)', 'Keterangan']);
+      appState.donationsIn.forEach((d, i) => {
+        rows.push([i + 1, d.date, d.donor, d.category, d.method, d.amount, d.note]);
+      });
+
+      rows.push([], ['RINCIAN 5: REALISASI PENGELUARAN / BELANJA'], ['No', 'Tanggal', 'Pos RAB', 'Uraian', 'Pelaksana', 'No. Nota', 'Realisasi (Rp)']);
+      appState.expensesOut.forEach((x, i) => {
+        rows.push([i + 1, x.date, x.budgetGroup, x.description, x.executor, x.receiptNo, x.amount]);
+      });
+
+      const csvContent = '\uFEFF' + rows.map(e => e.map(cell => `"${String(cell ?? '').replace(/"/g, '""')}"`).join(',')).join('\n');
+      const blob = new Blob([csvContent], { type: 'text/csv;charset=utf-8;' });
+      const url = URL.createObjectURL(blob);
+      const a = document.createElement('a');
+      a.href = url;
+      a.download = `RAB_LPJ_Ramadhan_1448H_${todayISO()}.csv`;
+      document.body.appendChild(a);
+      a.click();
+      document.body.removeChild(a);
+      URL.revokeObjectURL(url);
+      showToast('File CSV/Excel lengkap (RAB + LPJ) berhasil diunduh');
+    }
+
+    // Modal & Toast Helpers
+    function openModal(title, message, onConfirm) {
+      const modal = document.getElementById('confirmModal');
+      document.getElementById('modalTitle').textContent = title;
+      document.getElementById('modalMessage').textContent = message;
+      modal.classList.remove('hidden');
+      modal.classList.add('flex');
+
+      const cleanup = () => {
+        modal.classList.add('hidden');
+        modal.classList.remove('flex');
+      };
+
+      document.getElementById('modalConfirmBtn').onclick = () => { cleanup(); onConfirm(); };
+      document.getElementById('modalCancelBtn').onclick = cleanup;
+    }
+
+    function showToast(msg, type = 'success') {
+      const container = document.getElementById('toastContainer');
+      const toast = document.createElement('div');
+      const bgClass = type === 'warning' ? 'bg-amber-600' : 'bg-emerald-900';
+      toast.className = `${bgClass} text-white px-4 py-2.5 rounded-xl shadow-lg text-xs sm:text-sm font-medium flex items-center gap-2 border border-white/10 transition-all duration-300`;
+      toast.innerHTML = `<i class="fa-solid ${type === 'warning' ? 'fa-circle-exclamation text-amber-200' : 'fa-circle-check text-amber-300'}"></i><span>${escapeHtml(msg)}</span>`;
+      container.appendChild(toast);
+      setTimeout(() => {
+        toast.style.opacity = '0';
+        toast.style.transform = 'translateY(8px)';
+        setTimeout(() => toast.remove(), 300);
+      }, 2800);
+    }
+
+    function escapeHtml(str) {
+      if (str === null || str === undefined) return '';
+      return String(str)
+        .replace(/&/g, '&amp;')
+        .replace(/</g, '&lt;')
+        .replace(/>/g, '&gt;')
+        .replace(/"/g, '&quot;');
+    }
+
+    // Init
+    window.addEventListener('DOMContentLoaded', () => {
+      switchTab('tab1');
+      renderAll();
+    });
+  </script>
+</body>
+</html>
