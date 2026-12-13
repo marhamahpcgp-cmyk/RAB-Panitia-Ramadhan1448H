@@ -1356,6 +1356,7 @@
   <script>
     const STORAGE_KEY = 'rab_lpj_masjid_al_marhamah_1448h_v3';
     const CLOUD_CFG_KEY = 'rab_lpj_cloud_cfg_1448h_v1';
+    const DEFAULT_CLOUD_URL = 'https://script.google.com/macros/s/AKfycby1dtMAUt2j3rBSyNHs5CM6MwSKeRiQKQ-ZKORlCt5-tcwq3oc44Ko88YXCTPvLA6mrDw/exec';
 
     // Default Template Data: Ramadhan 1448 H / 2027 M (Prakiraan 1 Ramadhan = Senin, 8 Feb 2027)
     const DEFAULT_DATA = {
@@ -1545,9 +1546,16 @@
     function loadCloudConfig() {
       try {
         const raw = localStorage.getItem(CLOUD_CFG_KEY);
-        if (raw) return JSON.parse(raw);
+        if (raw) {
+          const parsed = JSON.parse(raw);
+          if (!parsed.url) parsed.url = DEFAULT_CLOUD_URL;
+          if (typeof parsed.pin === 'undefined' || parsed.pin === '') parsed.pin = '1448';
+          if (!parsed.editor) parsed.editor = 'Bendahara Panitia';
+          if (typeof parsed.lastCloudUpdatedAt === 'undefined') parsed.lastCloudUpdatedAt = '';
+          return parsed;
+        }
       } catch (e) {}
-      return { url: '', pin: '1448', editor: 'Bendahara Panitia', lastSync: '' };
+      return { url: DEFAULT_CLOUD_URL, pin: '1448', editor: 'Bendahara Panitia', lastSync: '', lastCloudUpdatedAt: '' };
     }
 
     function persistCloudConfig() {
@@ -2946,8 +2954,20 @@
       document.getElementById('cloudModal').classList.remove('flex');
     }
 
+    function syncConfigFromModalIfOpen() {
+      const modal = document.getElementById('cloudModal');
+      if (modal && !modal.classList.contains('hidden')) {
+        const inputUrl = document.getElementById('cloudUrlInput').value.trim();
+        cloudCfg.url = inputUrl || DEFAULT_CLOUD_URL;
+        cloudCfg.pin = document.getElementById('cloudPinInput').value.trim();
+        cloudCfg.editor = document.getElementById('cloudEditorInput').value.trim() || 'Panitia';
+        persistCloudConfig();
+      }
+    }
+
     function saveCloudConfig() {
-      cloudCfg.url = document.getElementById('cloudUrlInput').value.trim();
+      const inputUrl = document.getElementById('cloudUrlInput').value.trim();
+      cloudCfg.url = inputUrl || DEFAULT_CLOUD_URL;
       cloudCfg.pin = document.getElementById('cloudPinInput').value.trim();
       cloudCfg.editor = document.getElementById('cloudEditorInput').value.trim() || 'Panitia';
       persistCloudConfig();
@@ -2955,7 +2975,7 @@
     }
 
     async function testCloudConnection() {
-      saveCloudConfig();
+      syncConfigFromModalIfOpen();
       if (!cloudCfg.url) {
         showToast('Masukkan URL Web App Google Apps Script dulu', 'warning');
         return;
@@ -2975,8 +2995,27 @@
       }
     }
 
+    async function autoPullFromCloud() {
+      if (!cloudCfg.url) return;
+      try {
+        const url = `${cloudCfg.url}?action=load&pin=${encodeURIComponent(cloudCfg.pin)}`;
+        const res = await fetch(url);
+        const data = await res.json();
+        if (data.ok && !data.empty && data.state) {
+          appState = ensureStateShape(data.state);
+          cloudCfg.lastCloudUpdatedAt = data.updatedAt || '';
+          cloudCfg.lastSync = `Auto-Pull ${new Date().toLocaleTimeString('id-ID')} (oleh ${data.updatedBy || 'Panitia'})`;
+          persistCloudConfig();
+          renderAll();
+          showToast(`Data terbaru dimuat dari Google Sheets (update: ${data.updatedBy || 'Panitia'})`);
+        }
+      } catch (err) {
+        console.warn('Auto-pull dilewati (offline/gagal):', err);
+      }
+    }
+
     async function pullFromCloud() {
-      saveCloudConfig();
+      syncConfigFromModalIfOpen();
       if (!cloudCfg.url) {
         showToast('URL Google Apps Script belum diisi', 'warning');
         return;
@@ -2995,6 +3034,7 @@
           return;
         }
         appState = ensureStateShape(data.state);
+        cloudCfg.lastCloudUpdatedAt = data.updatedAt || '';
         cloudCfg.lastSync = `Pull ${new Date().toLocaleTimeString('id-ID')} (oleh ${data.updatedBy || 'Panitia'})`;
         persistCloudConfig();
         renderAll();
@@ -3004,13 +3044,33 @@
       }
     }
 
-    async function pushToCloud() {
-      saveCloudConfig();
+    async function pushToCloud(forceOverwrite = false) {
+      syncConfigFromModalIfOpen();
       if (!cloudCfg.url) {
         showToast('URL Google Apps Script belum diisi', 'warning');
         return;
       }
       try {
+        // Cek anti-timpa sebelum menyimpan jika bukan forceOverwrite
+        if (!forceOverwrite) {
+          try {
+            const checkRes = await fetch(`${cloudCfg.url}?action=load&pin=${encodeURIComponent(cloudCfg.pin)}`);
+            const checkData = await checkRes.json();
+            if (checkData.ok && !checkData.empty && checkData.updatedAt) {
+              if (cloudCfg.lastCloudUpdatedAt && checkData.updatedAt !== cloudCfg.lastCloudUpdatedAt) {
+                openModal(
+                  'Ada Pembaruan Lebih Baru di Cloud!',
+                  `Google Sheets baru saja diperbarui oleh "${checkData.updatedBy || 'Panitia lain'}". Jika Anda tetap melanjutkan Push, perubahan dari panitia tersebut akan tertimpa. Klik Batal lalu pilih "Ambil Data Cloud (Pull)" jika ingin melihat update terbaru dulu.`,
+                  () => pushToCloud(true)
+                );
+                return;
+              }
+            }
+          } catch (e) {
+            // Lanjutkan push jika pengecekan gagal
+          }
+        }
+
         showToast('Menyimpan RAB & LPJ ke Google Sheets...');
         const totals = calculateTotals();
         const res = await fetch(cloudCfg.url, {
@@ -3029,6 +3089,7 @@
           showToast(data.error || 'Gagal menyimpan ke cloud', 'warning');
           return;
         }
+        cloudCfg.lastCloudUpdatedAt = data.updatedAt || '';
         cloudCfg.lastSync = `Push ${new Date().toLocaleTimeString('id-ID')} oleh ${cloudCfg.editor}`;
         persistCloudConfig();
         showToast('Berhasil disimpan & disinkronkan ke Google Sheets!');
@@ -3343,6 +3404,7 @@ Mari bersama menyukseskan syiar Ramadhan 1448 H Masjid Al-Marhamah PCGP.`;
     window.addEventListener('DOMContentLoaded', () => {
       switchTab('tab1');
       renderAll();
+      autoPullFromCloud();
     });
   </script>
 </body>
